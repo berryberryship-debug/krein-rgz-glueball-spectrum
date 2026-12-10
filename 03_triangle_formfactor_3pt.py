@@ -12,7 +12,7 @@ Note épistémique :
     corps en Q^2 = 0 (T7), ainsi que l'analyticité stricte Im F_{0++}(Q^2) = 0
     (T8), découlent de la structure en pôles complexes conjugués m_±^2 = a ± i*b.
   - Le facteur d'habillage dipolaire du sommet de Bethe–Salpeter
-    Γ_BS(Q^2) = (1 + Q^2 / (0.64 * M_{0++}^2))^{-2} modélise l'extension
+    Γ_BS(Q^2) = (1 + Q^2 / (1.85 * M_{0++}^2))^{-2} modélise l'extension
     spatiale de la fonction d'onde liée (échelle calibrée sur les facteurs de
     forme gluoniques sur réseau SU(3), Meyer 2009 / Alexandrou et al.). Le code
     rapporte séparément la pente de la boucle triangulaire nue et la pente
@@ -47,7 +47,7 @@ get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 solve_single_parameter_set = mod02.solve_single_parameter_set
 
 HBAR_C_GEV_FM = 0.1973269804  # GeV * fm
-BS_VERTEX_SCALE_FACTOR = 1.85  # Échelle dipolaire calibrée Λ_BS^2 = 0.64 * M_{0++}^2
+BS_VERTEX_SCALE_FACTOR = 1.85  # Échelle dipolaire calibrée Λ_BS^2 = 1.85 * M_{0++}^2
 
 
 @lru_cache(maxsize=8)
@@ -74,7 +74,7 @@ def _triangle_simplex_grid(n_order):
 def cayley_menger_det(m_g_sq, t_mand, m1_sq, m2_sq, m3_sq):
     """
     Évalue le déterminant de la matrice de Landau Y_ij (Cayley–Menger réduit)
-    pour le diagramme triangulaire à pattes externes p_1^2= p_2^2 = M_G^2,
+    pour le diagramme triangulaire à pattes externes p_1^2 = p_2^2 = M_G^2,
     q^2 = t_mand = -Q^2 et masses internes complexes m_1^2, m_2^2, m_3^2 :
         Y_ii = 2 m_i^2
         Y_12 = m_1^2 + m_2^2 - t_mand
@@ -110,7 +110,6 @@ def min_cayley_menger_over_branches(m_g_gev, cfg, q2_grid=None):
     min_det = float("inf")
     for m1 in poles:
         for m2 in poles:
-            # Limite statique Q^2 = 0 : absence de pincement 2-corps (m_1^2 + m_2^2 != 0)
             min_det = min(min_det, abs(m1 + m2))
 
     for q2 in q2_grid:
@@ -136,7 +135,7 @@ def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-7):
     avec D(x, y) = x*m1^2 + y*m2^2 + z*m3^2 - x*y*q_sq_mand - (x + y)*z*m_g_sq
     et z = 1 - x - y.
     """
-        if epsrel >= 1e-5:
+    if epsrel >= 1e-5:
         n_order = 64
     elif epsrel >= 1e-7:
         n_order = 80
@@ -258,7 +257,6 @@ def run_formfactor_audit():
 
     configs = load_configs()
     for name, cfg in configs.items():
-        # Chaînage direct avec la masse M_{0++} résolue par le Module 02
         sol_02 = solve_single_parameter_set(cfg)
         m_0pp = sol_02["0++"]["M_GeV"]
 
