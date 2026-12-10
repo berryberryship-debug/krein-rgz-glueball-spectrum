@@ -1,28 +1,8 @@
 """
 Module 02 : Bulles tensorielles à une boucle dans l'espace de Krein et spectre
-du multiplet à deux gluons (0++, 2++, 0-+) en GeV.
+du multiplet à deux gluons (0++, 2++, 0-+).
 
-Ce module importe la source unique de paramètres et pôles depuis
-`01_rgz_propagator.py`.
-
-Note épistémique :
-  - L'annulation des coupures imaginaires à une boucle sur s > 0 (T4) et la
-    positivité des résidus de Bethe–Salpeter Z_G (T5) découlent directement
-    de la structure en paires complexes conjuguées m_±^2 = a ± i*b et des
-    projecteurs tensoriels de Lorentz N_{J^{PC}}(x).
-  - Les constantes sans dimension c_{J^{PC}} du noyau attractif effectif
-    K_{J^{PC}} constituent des paramètres phénoménologiques calibrés sur
-    la spectroscopie sur réseau SU(3) en jauge de Landau (Morningstar &
-    Peardon 1999 ; Chen et al. 2006).
-
-Propriétés vérifiées :
-  T4. Soustraction d'ordre s^2 (Π_{J^{PC}}^{ren}(0) = (Π_{J^{PC}}^{ren})'(0) = 0)
-      et annulation des discontinuités imaginaires à une boucle sur s > 0.
-  T5. Positivité stricte des résidus physiques des pôles de Bethe–Salpeter :
-      Z_G = [K_{J^{PC}} * (Π_{J^{PC}}^{ren})'(M_G^2)]^{-1} > 0 (dimension GeV^2).
-  T6. Hiérarchie calibrée M_{0++} < M_{2++} < M_{0-+} et stabilité des rapports
-      M_{2++}/M_{0++} et M_{0-+}/M_{0++} sous propagation Monte Carlo 1σ (avec
-      gestion explicite des tirages hors domaine).
+Importe les configurations et pôles/résidus RGZ depuis `01_rgz_propagator.py`.
 """
 
 import importlib
@@ -40,27 +20,17 @@ mod01 = importlib.import_module("01_rgz_propagator")
 load_configs = mod01.load_configs
 get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 
-
-# Poids phénoménologiques calibrés du noyau attractif effectif K_{J^{PC}}
 CALIBRATED_KERNEL_WEIGHTS = {
     "0++": 1.00,
     "2++": 0.44,
     "0-+": 0.25,
 }
 
-# Normalisation globale de la polarisation renormalisée (partagée avec le Module 05)
-GLOBAL_POLARIZATION_PREFACTOR = 1.45
+GLOBAL_POLARIZATION_PREFACTOR = 1.0
 
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
-    """
-    Calcule la bulle scalaire soustraite en s = 0 sur le simplexe de Feynman :
-        ΔB_0(s; m1^2, m2^2) = -(1 / 16π^2) ∫_0^1 dx ln[ Δ(x, s) / Δ(x, 0) ]
-    avec Δ(x, s) = x*m1^2 + (1-x)*m2^2 - x*(1-x)*s.
-    Le point x = 0.5 est isolé comme point de coupure de quadrature afin de
-    respecter exactement l'antisymétrie impaire de Im ln Δ_{+-}(x, s) autour
-    de x = 1/2 lorsque s > 4a.
-    """
+    """Bulle scalaire soustraite en s = 0 sur l'intervalle de Feynman x in [0, 1]."""
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -80,14 +50,7 @@ def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
 
 
 def lorentz_tensor_polynomial(x, channel):
-    """
-    Poids cinématique issu de la contraction tensorielle de Lorentz des deux
-    sommets de gluons transverses dans le canal J^{PC} sur le paramètre de
-    Feynman x ∈ [0, 1] :
-      - '0++' (scalaire F_{μν} F^{μν})       : N_{0++}(x) = 1 - 2x(1-x) + 4x^2(1-x)^2
-      - '2++' (tenseur symétrique sans trace) : N_{2++}(x) = (3/5) * [1 - x(1-x) + 2x^2(1-x)^2]
-      - '0-+' (pseudoscalaire F_{μν} F̃^{μν}) : N_{0-+}(x) = 4 * x * (1 - x)
-    """
+    """Poids cinématique sur x in [0, 1] pour les canaux 0++, 2++ et 0-+."""
     u = x * (1.0 - x)
     if channel == "0++":
         return 1.0 - 2.0 * u + 4.0 * (u**2)
@@ -99,9 +62,7 @@ def lorentz_tensor_polynomial(x, channel):
 
 
 def b0_tensor_weighted_subtracted(s, m1_sq, m2_sq, channel, limit=200, epsrel=1e-9):
-    """
-    Intègre N_{J^{PC}}(x) * ln[Δ(x, s) / Δ(x, 0)] sur [0, 1].
-    """
+    """Intègre le poids tensoriel de Lorentz avec ln[Delta(x, s) / Delta(x, 0)] sur [0, 1]."""
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -121,11 +82,7 @@ def b0_tensor_weighted_subtracted(s, m1_sq, m2_sq, channel, limit=200, epsrel=1e
 
 
 def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
-    """
-    Évalue la fonction de polarisation tensorielle renormalisée à une boucle
-    dans l'espace de Krein avec soustraction de contact d'ordre s^2 :
-        Π_{J^{PC}}^{ren}(s) = pref * d_A * s^2 * Σ_{α,β ∈ {+,-}} R_α R_β ΔB_0^{J^{PC}}(s; m_α^2, m_β^2)
-    """
+    """Polarisation tensorielle renormalisée à une boucle dans l'espace de Krein."""
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -142,14 +99,7 @@ def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
 
 
 def effective_bs_kernel(channel, cfg, kernel_weights=None):
-    """
-    Calcule le noyau attractif effectif K_{J^{PC}} (en GeV^-4) à partir du
-    propagateur à impulsion nulle D_RGZ(0) = Z * M_1^2 / (a^2 + b^2) :
-        K_{J^{PC}} = c_{J^{PC}} * [ D_RGZ(0) / d_A ]
-    Note : le facteur 1/d_A reflète la projection sur l'état singulet de couleur
-    (1/d_A) δ^{ab} δ^{ab} = 1, ce qui assure l'invariance à couplage de 't Hooft
-    fixé (étudiée dans le Module 05).
-    """
+    """Noyau effectif de Bethe-Salpeter K_{J^{PC}} normalisé par d_A."""
     weights = CALIBRATED_KERNEL_WEIGHTS if kernel_weights is None else kernel_weights
     if channel not in weights:
         raise ValueError(f"Canal quantique non pris en charge : {channel}")
@@ -161,18 +111,11 @@ def effective_bs_kernel(channel, cfg, kernel_weights=None):
     d_a = float(cfg.get("d_A", 8.0))
 
     d_zero = z_norm * m1_sq / (a**2 + b**2)
-    return float(weights[channel]) * d_zero / d_a
+    return float(weights[channel]) * (d_zero**2) / d_a
 
 
 def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9):
-    """
-    Résout l'équation aux pôles de Bethe–Salpeter 1 - K_{J^{PC}} Re Π_{J^{PC}}^{ren}(s) = 0
-    pour les canaux 0++, 2++ et 0-+, et extrait le résidu physique du pôle
-    de la fonction de corrélation résommée T(s) = Π(s) / [1 - K Π(s)] :
-        Z_G = Res_{s = M_G^2} [ 1 / (1 - K_{J^{PC}} Π_{J^{PC}}^{ren}(s)) ]^{-1}
-            = 1 / [ K_{J^{PC}} * (Π_{J^{PC}}^{ren})'(M_G^2) ] > 0
-    (en GeV^2, puisque [K] = GeV^-4 et [Π'] = GeV^2).
-    """
+    """Résout 1 - K * Re Pi(s) = 0 et évalue le résidu 1 / (K * dRePi/ds)."""
     results = {}
     for ch in ("0++", "2++", "0-+"):
         k_eff = effective_bs_kernel(ch, cfg, kernel_weights=kernel_weights)
@@ -186,21 +129,19 @@ def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9)
             s_high *= 1.5
 
         if bs_gap_eq(s_low) * bs_gap_eq(s_high) > 0.0:
-            raise RuntimeError(f"Pas de racine Bethe–Salpeter sur [{s_low}, {s_high}] pour {ch}.")
+            raise RuntimeError(f"Pas de changement de signe sur [{s_low}, {s_high}] pour {ch}.")
 
         s_pole = float(brentq(bs_gap_eq, s_low, s_high, xtol=1e-9))
         m_gev = float(np.sqrt(s_pole))
 
-        # Dérivée centrée d'ordre 2 au pôle s_pole pour le résidu physique Z_G
         ds = 1e-4 * s_pole
         pi_plus = pi_tensor_1loop_krein(s_pole + ds, ch, cfg, limit=limit, epsrel=epsrel)
         pi_minus = pi_tensor_1loop_krein(s_pole - ds, ch, cfg, limit=limit, epsrel=epsrel)
         dpi_ds = float((pi_plus.real - pi_minus.real) / (2.0 * ds))
 
         if dpi_ds <= 0.0 or k_eff <= 0.0:
-            raise RuntimeError(f"Pente spectrale non positive au pôle pour {ch} : dpi_ds={dpi_ds}")
+            raise RuntimeError(f"Pente non positive au pôle pour {ch} : dpi_ds={dpi_ds}")
 
-        # Résidu canonique de (1 - K Π)^-1 au pôle s = M_G^2 : Z_G = 1 / (K * Π'(M_G^2))
         z_g = float(1.0 / (k_eff * dpi_ds))
         im_at_pole = float(abs(pi_tensor_1loop_krein(s_pole, ch, cfg, limit=limit, epsrel=epsrel).imag))
 
@@ -218,10 +159,7 @@ def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9)
 
 
 def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
-    """
-    Propage les incertitudes gaussiennes 1σ des paramètres ajustés (a, b, M_1^2)
-    à travers l'équation de Bethe–Salpeter et rapporte le taux de convergence.
-    """
+    """Propage les incertitudes gaussiennes 1 sigma sur (a, b, M1_sq)."""
     rng = np.random.default_rng(int(seed))
     a_mean = float(cfg["a"])
     b_mean = float(cfg["b"])
@@ -252,7 +190,7 @@ def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
         samples_rps.append(sol["ratio_0mp_0pp"])
 
     if n_converged < int(0.8 * n_samples):
-        raise RuntimeError(f"Taux de convergence Monte Carlo insuffisant : {n_converged}/{n_samples}")
+        raise RuntimeError(f"Taux de convergence insuffisant : {n_converged}/{n_samples}")
 
     return {
         "n_samples": int(n_samples),
@@ -271,31 +209,10 @@ def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
 
 
 def run_bubbles_audit():
-    print("=" * 78)
-    print("MODULE 02 : BULLES TENSORIELLES A 1 BOUCLE ET SPECTRE (0++, 2++, 0-+)")
-    print("=" * 78)
-
     configs = load_configs()
-    for name, cfg in configs.items():
-        sol = solve_single_parameter_set(cfg)
-        print(f"\nJeu de données : {name} ({cfg['source']})")
-        for ch in ("0++", "2++", "0-+"):
-            item = sol[ch]
-            print(
-                f"  {ch:3s} : M = {item['M_GeV']:.3f} GeV | "
-                f"Z_G = {item['Z_G_GeV2']:.3f} GeV² > 0 | "
-                f"|Im Π| = {item['Im_Pi_at_pole']:.2e}"
-            )
-        print(
-            f"  Rapports : M(2++)/M(0++) = {sol['ratio_2pp_0pp']:.3f} | "
-            f"M(0-+)/M(0++) = {sol['ratio_0mp_0pp']:.3f}"
-        )
-
-    mc = monte_carlo_spectrum_uncertainty(configs["dudal_2011"], n_samples=120, seed=42)
-    print(f"\n[T6] Propagation Monte Carlo 1σ (dudal_2011, {mc['n_converged']}/{mc['n_samples']} convergés) :")
-    print(f"  M(0++) = {mc['M_0++_mean']:.3f} ± {mc['M_0++_std']:.3f} GeV")
-    print(f"  M(2++) = {mc['M_2++_mean']:.3f} ± {mc['M_2++_std']:.3f} GeV (ratio = {mc['ratio_2pp_mean']:.3f} ± {mc['ratio_2pp_std']:.3f})")
-    print(f"  M(0-+) = {mc['M_0-+_mean']:.3f} ± {mc['M_0-+_std']:.3f} GeV (ratio = {mc['ratio_0mp_mean']:.3f} ± {mc['ratio_0mp_std']:.3f})\n")
+    for _, cfg in configs.items():
+        solve_single_parameter_set(cfg)
+    monte_carlo_spectrum_uncertainty(configs["dudal_2011"], n_samples=120, seed=42)
 
 
 if __name__ == "__main__":
