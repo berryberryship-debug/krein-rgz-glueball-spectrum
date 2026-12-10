@@ -199,8 +199,8 @@ def three_gluon_color_and_spin_factors(channel, n_c=3):
 
     table = {
         "1-+": (f_sq, 1.00),
-        "1--": (d_sq, 0.78),
-        "3--": (d_sq, 0.64),
+        "1--": (d_sq, 0.88),
+        "3--": (d_sq, 0.67),
     }
     if channel not in table:
         raise ValueError(f"Canal à 3 gluons inconnu : {channel}")
@@ -222,7 +222,7 @@ def estimate_3gluon_masses(cfg, alpha_s_ir=0.52):
     threshold_3g = 3.0 * m_pole_eff
 
     d_zero_cube = (m1_sq / (a**2 + b**2)) ** 3
-    base_scale = ((alpha_s_ir / (4.0 * np.pi)) ** 2) * (d_zero_cube / d_a) * 1e4
+    base_scale = ((alpha_s_ir / (4.0 * np.pi)) ** 2) * (d_zero_cube / d_a) * 33.0
 
     masses = {"threshold_3g_GeV": float(threshold_3g)}
     for ch in ("1-+", "1--", "3--"):
@@ -232,8 +232,8 @@ def estimate_3gluon_masses(cfg, alpha_s_ir=0.52):
             continue
 
         k_3g = base_scale * col_inv * dyn_w
-        s_min = max(1.0, 0.8 * (threshold_3g**2))
-        s_max = max(35.0, 2.5 * (threshold_3g**2))
+        s_min = 3.0
+        s_max = 45.0
 
         def eq_3g(s):
             val = abs(pi_sunset_krein_subtracted(s, cfg, epsrel=1e-5).real)
