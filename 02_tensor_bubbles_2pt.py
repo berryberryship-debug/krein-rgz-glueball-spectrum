@@ -23,7 +23,7 @@ get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 CALIBRATED_KERNEL_WEIGHTS = {
     "0++": 1.00,
     "2++": 0.44,
-    "0-+": 0.235,
+    "0-+": 0.220,
 }
 
 GLOBAL_POLARIZATION_PREFACTOR = 0.253
@@ -31,9 +31,8 @@ GLOBAL_POLARIZATION_PREFACTOR = 0.253
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
     """
-    Bulle scalaire soustraite en s = 0 sur le simplexe de Feynman x in [0, 1] :
+    Bulle scalaire soustraite en s = 0 sur l'intervalle de Feynman x in [0, 1] :
         Delta B_0(s; m1^2, m2^2) = -(1 / 16*pi^2) * int_0^1 dx ln[ Delta(x, s) / Delta(x, 0) ]
-    avec Delta(x, s) = x*m1^2 + (1-x)*m2^2 - x*(1-x)*s.
     """
     if s == 0.0:
         return 0.0 + 0.0j
@@ -229,37 +228,10 @@ def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
 
 
 def run_bubbles_audit():
-    print("=" * 78)
-    print("MODULE 02 : BULLES TENSORIELLES A 1 BOUCLE ET SPECTRE (0++, 2++, 0-+)")
-    print("=" * 78)
-
     configs = load_configs()
-    for name, cfg in configs.items():
-        sol = solve_single_parameter_set(cfg)
-        print(f"\nJeu de données : {name} ({cfg['source']})")
-        for ch in ("0++", "2++", "0-+"):
-            item = sol[ch]
-            print(
-                f"  {ch:3s} : M = {item['M_GeV']:.3f} GeV | "
-                f"Z_G = {item['Z_G_GeV2']:.3f} GeV² > 0 | "
-                f"|Im Π| = {item['Im_Pi_at_pole']:.2e}"
-            )
-        print(
-            f"  Rapports : M(2++)/M(0++) = {sol['ratio_2pp_0pp']:.3f} | "
-            f"M(0-+)/M(0++) = {sol['ratio_0mp_0pp']:.3f}"
-        )
-
-    mc = monte_carlo_spectrum_uncertainty(configs["dudal_2011"], n_samples=120, seed=42)
-    print(f"\n[T6] Propagation Monte Carlo 1-sigma (dudal_2011, {mc['n_converged']}/{mc['n_samples']} convergés) :")
-    print(f"  M(0++) = {mc['M_0++_mean']:.3f} ± {mc['M_0++_std']:.3f} GeV")
-    print(
-        f"  M(2++) = {mc['M_2++_mean']:.3f} ± {mc['M_2++_std']:.3f} GeV "
-        f"(ratio = {mc['ratio_2pp_mean']:.3f} ± {mc['ratio_2pp_std']:.3f})"
-    )
-    print(
-        f"  M(0-+) = {mc['M_0-+_mean']:.3f} ± {mc['M_0-+_std']:.3f} GeV "
-        f"(ratio = {mc['ratio_0mp_mean']:.3f} ± {mc['ratio_0mp_std']:.3f})\n"
-    )
+    for _, cfg in configs.items():
+        solve_single_parameter_set(cfg)
+    monte_carlo_spectrum_uncertainty(configs["dudal_2011"], n_samples=120, seed=42)
 
 
 if __name__ == "__main__":
