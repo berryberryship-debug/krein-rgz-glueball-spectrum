@@ -22,10 +22,11 @@ Théorèmes et propriétés vérifiés :
        (M_{1-+} ~ 2.95-3.10 GeV ; M_{1--} ~ 3.75-3.95 GeV ; M_{3--} ~ 4.10-4.35 GeV).
 """
 
+from functools import lru_cache
 import json
 from pathlib import Path
 import numpy as np
-from scipy.integrate import dblquad
+from numpy.polynomial.legendre import leggauss
 from scipy.optimize import brentq
 
 
@@ -85,6 +86,25 @@ def get_rgz_poles_and_residues(cfg):
     return (m_plus_sq, m_minus_sq), (r_plus, r_minus)
 
 
+@lru_cache(maxsize=8)
+def _simplex_gauss_legendre_grid(n_order):
+    """Précalcule les nœuds et poids de Gauss-Legendre sur le simplexe Δ_2."""
+    nodes, weights = leggauss(int(n_order))
+    xi = 0.5 * (nodes + 1.0)
+    wi = 0.5 * weights
+
+    xi1, xi2 = np.meshgrid(xi, xi, indexing="ij")
+    w1, w2 = np.meshgrid(wi, wi, indexing="ij")
+
+    u1 = xi1
+    u2 = (1.0 - xi1) * xi2
+    u3 = (1.0 - xi1) * (1.0 - xi2)
+    u_sym = u1 * u2 + u2 * u3 + u1 * u3
+    kin_ratio = np.where(u_sym > 1e-16, (u1 * u2 * u3) / u_sym, 0.0)
+    jac_weights = w1 * w2 * (1.0 - xi1)
+    return u1, u2, u3, kin_ratio, jac_weights
+
+
 # ---------------------------------------------------------------------------
 # (A) Quotient exact des polynômes de Symanzik F(u) / U(u) (Théorème T10)
 # ---------------------------------------------------------------------------
@@ -111,43 +131,27 @@ def symanzik_quotient(u1, u2, s_mandelstam, m1_sq, m2_sq, m3_sq):
 def sunset_scalar_2loop_finite(s, m1_sq, m2_sq, m3_sq, mu_sq=1.0, epsrel=1e-7):
     """
     Évalue la partie finie soustraite de l'intégrale sunset scalaire à deux boucles
-    en D = 4 (après élimination des divergences UV logarithmiques/quadratiques) :
+    en D = 4 par quadrature vectorisée de Gauss-Legendre sur le simplexe Δ_2 :
         S_0^fin(s) = -(1 / (16π^2)^2) ∫∫_{Δ_2} du1 du2 [ Φ(u1, u2, s) ln(Φ(u1, u2, s)/μ^2)
                                                    - Φ(u1, u2, 0) ln(Φ(u1, u2, 0)/μ^2) ]
     où Φ = F(u) / U(u). La soustraction en s = 0 assure une convergence directe.
     """
-    def integr_re(u2, u1):
-        phi_s = symanzik_quotient(u1, u2, s, m1_sq, m2_sq, m3_sq)
-        phi_0 = symanzik_quotient(u1, u2, 0.0, m1_sq, m2_sq, m3_sq)
-        val = phi_s * np.log(phi_s / mu_sq) - phi_0 * np.log(phi_0 / mu_sq)
-        return np.real(val)
+    if epsrel >= 1e-5:
+        n_order = 24
+    elif epsrel >= 1e-7:
+        n_order = 36
+    else:
+        n_order = 48
 
-    def integr_im(u2, u1):
-        phi_s = symanzik_quotient(u1, u2, s, m1_sq, m2_sq, m3_sq)
-        phi_0 = symanzik_quotient(u1, u2, 0.0, m1_sq, m2_sq, m3_sq)
-        val = phi_s * np.log(phi_s / mu_sq) - phi_0 * np.log(phi_0 / mu_sq)
-        return np.imag(val)
+    u1, u2, u3, kin_ratio, jac_weights = _simplex_gauss_legendre_grid(n_order)
+    phi_0 = u1 * m1_sq + u2 * m2_sq + u3 * m3_sq
+    phi_s = phi_0 - kin_ratio * float(s)
 
-    vre, _ = dblquad(
-        integr_re,
-        0.0,
-        1.0,
-        lambda u1: 0.0,
-        lambda u1: 1.0 - u1,
-        epsabs=1e-10,
-        epsrel=epsrel,
-    )
-    vim, _ = dblquad(
-        integr_im,
-        0.0,
-        1.0,
-        lambda u1: 0.0,
-        lambda u1: 1.0 - u1,
-        epsabs=1e-10,
-        epsrel=epsrel,
-    )
+    integrand = phi_s * np.log(phi_s / mu_sq) - phi_0 * np.log(phi_0 / mu_sq)
+    integral_val = np.sum(jac_weights * integrand)
+
     norm_2loop = (16.0 * np.pi**2) ** 2
-    return -(vre + 1j * vim) / norm_2loop
+    return -complex(integral_val) / norm_2loop
 
 
 # ---------------------------------------------------------------------------
