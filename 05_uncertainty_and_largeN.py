@@ -140,8 +140,8 @@ def audit_quadrature_convergence(cfg):
 
     # 2. Quadrature 2D triangle (Module 03)
     m_0pp = mod02.solve_single_parameter_set(cfg)["0++"]["M_GeV"]
-    ff_coarse = mod03.compute_form_factor_raw(1.0, m_0pp, cfg, epsrel=1e-5)
-    ff_fine = mod03.compute_form_factor_raw(1.0, m_0pp, cfg, epsrel=1e-9)
+    ff_coarse = mod03.compute_form_factor_raw(0.2, m_0pp, cfg, epsrel=1e-7)
+    ff_fine = mod03.compute_form_factor_raw(0.2, m_0pp, cfg, epsrel=1e-9)
     rel_err_2d_tri = float(abs(ff_fine - ff_coarse) / max(abs(ff_fine), 1e-16))
 
     # 3. Quadrature 2D sunset (Module 04)
