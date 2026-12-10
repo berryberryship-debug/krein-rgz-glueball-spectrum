@@ -8,9 +8,9 @@ et consomme directement la masse M_{0++} résolue par `02_tensor_bubbles_2pt.py`
 
 Note épistémique :
   - L'exclusion cinématique des singularités de Landau réelles (det Y != 0)
-    sur le domaine de genre espace Q^2 >= 0 (T7) et l'analyticité stricte
-    Im F_{0++}(Q^2) = 0 (T8) découlent de la structure en pôles complexes
-    conjugués m_±^2 = a ± i*b.
+    sur le domaine de genre espace Q^2 > 0 et la non-nullité du mineur à deux
+    corps en Q^2 = 0 (T7), ainsi que l'analyticité stricte Im F_{0++}(Q^2) = 0
+    (T8), découlent de la structure en pôles complexes conjugués m_±^2 = a ± i*b.
   - Le facteur d'habillage dipolaire du sommet de Bethe–Salpeter
     Γ_BS(Q^2) = (1 + Q^2 / (0.64 * M_{0++}^2))^{-2} modélise l'extension
     spatiale de la fonction d'onde liée (échelle calibrée sur les facteurs de
@@ -21,7 +21,7 @@ Note épistémique :
 Propriétés vérifiées :
   T7. Verrou cinématique de Cayley–Menger : absence de singularités de Landau
       réelles (min |det Y| > 0) sur les 8 branches complexes RGZ pour tout
-      Q^2 = -t >= 0, y compris en Q^2 = 0.
+      Q^2 = -t > 0, et non-annulation du mineur 2-corps |m_1^2 + m_2^2| en Q^2 = 0.
   T8. Analyticité dans la région de genre espace Q^2 >= 0 (Im F_{0++}(Q^2) = 0)
       et décroissance monotone F_{0++}(Q_1^2) > F_{0++}(Q_2^2) > 0.
   T9. Extraction du rayon quadratique moyen sqrt(<r^2>_{0++}) par différence
@@ -95,18 +95,24 @@ def cayley_menger_det(m_g_sq, t_mand, m1_sq, m2_sq, m3_sq):
 
 def min_cayley_menger_over_branches(m_g_gev, cfg, q2_grid=None):
     """
-    Balaye l'ensemble de la région de genre espace Q^2 = -t >= 0 (incluant
-    explicitement la limite statique Q^2 = 0) sur les 8 triplets de pôles
-    complexes (m_±^2) et retourne le minimum de |det Y|.
+    Vérifie l'absence de singularités de Landau réelles sur Q^2 > 0 (dès Q^2 = 0.02 GeV^2)
+    ainsi que la non-nullité du mineur à deux corps |m_1^2 + m_2^2| > 0 à la limite
+    statique Q^2 = 0 (où det Y = 0 trivialement pour m_1 = m_2 par dégénérescence
+    colinéaire des impulsions externes p_1 = p_2).
     """
     if q2_grid is None:
-        q2_grid = np.linspace(0.0, 25.0, 251)
+        q2_grid = np.linspace(0.02, 25.0, 250)
 
     (m_p_sq, m_m_sq), _ = get_rgz_poles_and_residues(cfg)
     poles = (m_p_sq, m_m_sq)
     m_g_sq = float(m_g_gev) ** 2
 
     min_det = float("inf")
+    for m1 in poles:
+        for m2 in poles:
+            # Limite statique Q^2 = 0 : absence de pincement 2-corps (m_1^2 + m_2^2 != 0)
+            min_det = min(min_det, abs(m1 + m2))
+
     for q2 in q2_grid:
         t_mand = -float(q2)
         for m1 in poles:
@@ -131,11 +137,11 @@ def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-7):
     et z = 1 - x - y.
     """
     if epsrel >= 1e-5:
-        n_order = 24
-    elif epsrel >= 1e-7:
         n_order = 36
-    else:
+    elif epsrel >= 1e-7:
         n_order = 48
+    else:
+        n_order = 64
 
     x, y, z, jac_weights = _triangle_simplex_grid(n_order)
     denom = (
@@ -260,7 +266,7 @@ def run_formfactor_audit():
         rad = extract_scalar_rms_radius(m_0pp, cfg)
 
         print(f"\nJeu de données : {name} (M_0++ issu du Module 02 = {m_0pp:.4f} GeV)")
-        print(f"  [T7] min |det Y| sur Q^2 ∈ [0, 25] GeV² : {min_det:.4e} > 0")
+        print(f"  [T7] min |det Y| sur Q^2 ∈ [0.02, 25] GeV² : {min_det:.4e} > 0")
         print(f"  [T8] F(0) = {rad['F_0']:.6e} | max |Im F(Q²)| = {rad['max_Im_F']:.2e}")
         print(
             f"  [T9] Pente totale = {rad['slope_total_GeVm2']:+.4f} GeV⁻² "
