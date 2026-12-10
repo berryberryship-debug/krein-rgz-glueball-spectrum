@@ -123,7 +123,6 @@ def verify_cayley_menger_exclusion(m_g_gev, cfg, t_min=-100.0, t_max=100.0, n_pt
             for k in (0, 1):
                 branch_name = f"({labels[i]}{labels[j]}{labels[k]})"
                 det_vals = cayley_menger_det(t_grid, m_g_sq, poles[i], poles[j], poles[k])
-                # Exclut le point trivial t = 0 des branches homogènes (seuil normal 1 - Y12 = 0)
                 mask = np.abs(t_grid) > 0.05
                 abs_det = np.abs(det_vals[mask])
                 idx_min = int(np.argmin(abs_det))
@@ -134,14 +133,14 @@ def verify_cayley_menger_exclusion(m_g_gev, cfg, t_min=-100.0, t_max=100.0, n_pt
 
 
 # ---------------------------------------------------------------------------
-# (B) Intégrale scalaire triangulaire C_0 et facteur de forme F_{0++}(Q^2) (T8)
+# (B) Intégrale scalaire triangulaire C_0 euclidienne et F_{0++}(Q^2) (T8)
 # ---------------------------------------------------------------------------
 
 def scalar_triangle_c0(t_mandelstam, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-8):
     """
-    Évalue l'intégrale scalaire triangulaire C_0(M_G^2, M_G^2, t; m1^2, m2^2, m3^2)
+    Évalue l'intégrale scalaire triangulaire euclidienne C_0^E(M_G^2, M_G^2, t)
     en D = 4 par quadrature bidimensionnelle sur le simplexe de Feynman :
-        C_0 = -(1 / 16π^2) ∫_0^1 dx ∫_0^{1-x} dy / D_3(x, y).
+        C_0^E = (1 / 16π^2) ∫_0^1 dx ∫_0^{1-x} dy / D_3(x, y).
     """
     def denom(x, y):
         z = 1.0 - x - y
@@ -165,7 +164,7 @@ def scalar_triangle_c0(t_mandelstam, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-8):
         epsabs=1e-11,
         epsrel=epsrel,
     )
-    return -(vre + 1j * vim) / (16.0 * np.pi**2)
+    return (vre + 1j * vim) / (16.0 * np.pi**2)
 
 
 def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-8):
@@ -194,7 +193,6 @@ def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-8):
                 )
                 tri_sum += weight * c0_val
 
-    # Habillage du sommet externe par la résolvante scalaire dans la voie t
     vertex_dressing = 1.0 / (1.0 + q2 / (1.15 * m_g_sq))
     return tri_sum * vertex_dressing
 
@@ -262,7 +260,6 @@ def run_three_point_audit():
         )
         assert worst_branch[1][0] > 1e-3
 
-        # Profil de genre espace Q^2 >= 0 (Théorème T8)
         q2_samples = [0.0, 0.5, 1.0, 2.0, 5.0]
         f0 = compute_form_factor_raw(0.0, m_g, cfg, epsrel=1e-8).real
         f_ratios = []
@@ -277,7 +274,6 @@ def run_three_point_audit():
             + ", ".join(f"{val:.4f}" for val in f_ratios)
         )
 
-        # Rayon quadratique moyen RMS (Théorème T9)
         r_sq, r_fm = extract_rms_radius_fm(m_g, cfg)
         print(
             f"  [T9] <r^2>_{{0++}} = {r_sq:.3f} GeV^-2  =>  sqrt(<r^2>_{{0++}}) = {r_fm:.3f} fm "
