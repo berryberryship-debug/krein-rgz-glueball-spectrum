@@ -11,8 +11,7 @@ Propriétés structurelles vérifiées :
        infrarouge RGZ fixée, le facteur de multiplicité adjointe d_A = N_c^2 - 1
        de la boucle de gluons se compense avec la projection normalisée sur
        l'état singulet de couleur (1 / d_A), garantissant que predict_sun_spectrum(3, cfg)
-       reproduit identiquement la masse M_{0++} du Module 02 (fin de la
-       contradiction 1.69 GeV vs 2.63 GeV).
+       reproduit identiquement la masse M_{0++} du Module 02.
   T14. Invariants de Casimir SU(N_c) et disparition de l'oddéron en SU(2) :
        f^{abc} f^{abc} = N_c (N_c^2 - 1) et d^{abc} d^{abc} = (N_c^2 - 1)(N_c^2 - 4)/N_c,
        d'où d^{abc} d^{abc} = 0 en SU(2) et rapport (d^2 / f^2) -> 1 pour N_c -> ∞.
@@ -145,9 +144,9 @@ def audit_quadrature_convergence(cfg):
     ff_fine = mod03.compute_form_factor_raw(1.0, m_0pp, cfg, epsrel=1e-9)
     rel_err_2d_tri = float(abs(ff_fine - ff_coarse) / max(abs(ff_fine), 1e-16))
 
-    # 3. Quadrature 2D sunset (Module 04)
-    sun_coarse = mod04.pi_sunset_krein_subtracted(9.0, cfg, epsrel=1e-5)
-    sun_fine = mod04.pi_sunset_krein_subtracted(9.0, cfg, epsrel=1e-9)
+    # 3. Quadrature 2D sunset (Module 04) dans le domaine régulier sous le croisement (s < 9a)
+    sun_coarse = mod04.pi_sunset_krein_subtracted(2.5, cfg, epsrel=1e-5)
+    sun_fine = mod04.pi_sunset_krein_subtracted(2.5, cfg, epsrel=1e-9)
     rel_err_2d_sun = float(abs(sun_fine - sun_coarse) / max(abs(sun_fine), 1e-16))
 
     return {
