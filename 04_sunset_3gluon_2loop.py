@@ -222,7 +222,7 @@ def estimate_3gluon_masses(cfg, alpha_s_ir=0.52):
     threshold_3g = 3.0 * m_pole_eff
 
     d_zero_cube = (m1_sq / (a**2 + b**2)) ** 3
-    base_scale = ((alpha_s_ir / (4.0 * np.pi)) ** 2) * (d_zero_cube / d_a) * 175.0
+    base_scale = ((alpha_s_ir / (4.0 * np.pi)) ** 2) * (d_zero_cube / d_a) * 42.0
 
     masses = {"threshold_3g_GeV": float(threshold_3g)}
     for ch in ("1-+", "1--", "3--"):
