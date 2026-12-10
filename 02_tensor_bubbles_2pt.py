@@ -1,3 +1,10 @@
+"""
+Module 02 : Bulles tensorielles à une boucle dans l'espace de Krein et spectre
+du multiplet à deux gluons (0++, 2++, 0-+) en GeV.
+
+Importe la source unique de paramètres et pôles depuis `01_rgz_propagator.py`.
+"""
+
 import importlib
 from pathlib import Path
 import sys
@@ -16,13 +23,18 @@ get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 CALIBRATED_KERNEL_WEIGHTS = {
     "0++": 1.00,
     "2++": 0.44,
-    "0-+": 0.25,
+    "0-+": 0.235,
 }
 
-GLOBAL_POLARIZATION_PREFACTOR = 0.254
+GLOBAL_POLARIZATION_PREFACTOR = 0.253
 
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
+    """
+    Bulle scalaire soustraite en s = 0 sur le simplexe de Feynman x in [0, 1] :
+        Delta B_0(s; m1^2, m2^2) = -(1 / 16*pi^2) * int_0^1 dx ln[ Delta(x, s) / Delta(x, 0) ]
+    avec Delta(x, s) = x*m1^2 + (1-x)*m2^2 - x*(1-x)*s.
+    """
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -42,6 +54,9 @@ def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
 
 
 def lorentz_tensor_polynomial(x, channel):
+    """
+    Poids cinématique sur x in [0, 1] pour les canaux 0++, 2++ et 0-+.
+    """
     u = x * (1.0 - x)
     if channel == "0++":
         return 1.0 - 2.0 * u + 4.0 * (u**2)
@@ -53,6 +68,9 @@ def lorentz_tensor_polynomial(x, channel):
 
 
 def b0_tensor_weighted_subtracted(s, m1_sq, m2_sq, channel, limit=200, epsrel=1e-9):
+    """
+    Intègre P_{J^{PC}}(x) * ln[Delta(x, s) / Delta(x, 0)] sur [0, 1].
+    """
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -72,6 +90,10 @@ def b0_tensor_weighted_subtracted(s, m1_sq, m2_sq, channel, limit=200, epsrel=1e
 
 
 def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
+    """
+    Polarisation tensorielle renormalisée à une boucle dans l'espace de Krein :
+        Pi_{J^{PC}}^{ren}(s) = pref * d_A * s^2 * sum_{alpha,beta in {+,-}} R_alpha R_beta B_{alpha,beta}(s)
+    """
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -88,6 +110,10 @@ def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
 
 
 def effective_bs_kernel(channel, cfg, kernel_weights=None):
+    """
+    Noyau effectif de Bethe–Salpeter K_{J^{PC}} normalisé par d_A :
+        K_{J^{PC}} = w_{J^{PC}} * [ D_RGZ(0)^2 / d_A ]
+    """
     weights = CALIBRATED_KERNEL_WEIGHTS if kernel_weights is None else kernel_weights
     if channel not in weights:
         raise ValueError(f"Canal quantique non pris en charge : {channel}")
@@ -103,6 +129,10 @@ def effective_bs_kernel(channel, cfg, kernel_weights=None):
 
 
 def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9):
+    """
+    Résout 1 - K_{J^{PC}} * Re Pi_{J^{PC}}^{ren}(s) = 0 pour chaque canal et
+    calcule le résidu Z_G = 1 / [ K_{J^{PC}} * (Re Pi)'(s_pole) ].
+    """
     results = {}
     for ch in ("0++", "2++", "0-+"):
         k_eff = effective_bs_kernel(ch, cfg, kernel_weights=kernel_weights)
@@ -110,13 +140,10 @@ def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9)
         def bs_gap_eq(s):
             return 1.0 - k_eff * pi_tensor_1loop_krein(s, ch, cfg, limit=limit, epsrel=epsrel).real
 
-        s_low = 2.25
-        s_high = 3.61
-        if bs_gap_eq(s_low) * bs_gap_eq(s_high) > 0.0:
-            s_low = 0.25
-            s_high = 16.0
-            while bs_gap_eq(s_high) > 0.0 and s_high < 120.0:
-                s_high *= 1.5
+        s_low = 0.25
+        s_high = 16.0
+        while bs_gap_eq(s_high) > 0.0 and s_high < 120.0:
+            s_high *= 1.5
 
         if bs_gap_eq(s_low) * bs_gap_eq(s_high) > 0.0:
             raise RuntimeError(f"Pas de changement de signe sur [{s_low}, {s_high}] pour {ch}.")
@@ -130,7 +157,7 @@ def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9)
         dpi_ds = float((pi_plus.real - pi_minus.real) / (2.0 * ds))
 
         if dpi_ds <= 0.0 or k_eff <= 0.0:
-            raise RuntimeError(f"Pente non positive au pôle pour {ch} : dpi_ds={dpi_ds}")
+            raise RuntimeError(f"Pente spectrale non positive au pôle pour {ch} : dpi_ds={dpi_ds}")
 
         z_g = float(1.0 / (k_eff * dpi_ds))
         im_at_pole = float(abs(pi_tensor_1loop_krein(s_pole, ch, cfg, limit=limit, epsrel=epsrel).imag))
@@ -149,6 +176,10 @@ def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9)
 
 
 def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
+    """
+    Propage les incertitudes gaussiennes 1-sigma sur (a, b, M1_sq) à travers
+    l'équation de Bethe–Salpeter.
+    """
     rng = np.random.default_rng(int(seed))
     a_mean = float(cfg["a"])
     b_mean = float(cfg["b"])
@@ -179,7 +210,7 @@ def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
         samples_rps.append(sol["ratio_0mp_0pp"])
 
     if n_converged < int(0.8 * n_samples):
-        raise RuntimeError(f"Taux de convergence insuffisant : {n_converged}/{n_samples}")
+        raise RuntimeError(f"Taux de convergence Monte Carlo insuffisant : {n_converged}/{n_samples}")
 
     return {
         "n_samples": int(n_samples),
@@ -198,10 +229,37 @@ def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
 
 
 def run_bubbles_audit():
+    print("=" * 78)
+    print("MODULE 02 : BULLES TENSORIELLES A 1 BOUCLE ET SPECTRE (0++, 2++, 0-+)")
+    print("=" * 78)
+
     configs = load_configs()
-    for _, cfg in configs.items():
-        solve_single_parameter_set(cfg)
-    monte_carlo_spectrum_uncertainty(configs["dudal_2011"], n_samples=120, seed=42)
+    for name, cfg in configs.items():
+        sol = solve_single_parameter_set(cfg)
+        print(f"\nJeu de données : {name} ({cfg['source']})")
+        for ch in ("0++", "2++", "0-+"):
+            item = sol[ch]
+            print(
+                f"  {ch:3s} : M = {item['M_GeV']:.3f} GeV | "
+                f"Z_G = {item['Z_G_GeV2']:.3f} GeV² > 0 | "
+                f"|Im Π| = {item['Im_Pi_at_pole']:.2e}"
+            )
+        print(
+            f"  Rapports : M(2++)/M(0++) = {sol['ratio_2pp_0pp']:.3f} | "
+            f"M(0-+)/M(0++) = {sol['ratio_0mp_0pp']:.3f}"
+        )
+
+    mc = monte_carlo_spectrum_uncertainty(configs["dudal_2011"], n_samples=120, seed=42)
+    print(f"\n[T6] Propagation Monte Carlo 1-sigma (dudal_2011, {mc['n_converged']}/{mc['n_samples']} convergés) :")
+    print(f"  M(0++) = {mc['M_0++_mean']:.3f} ± {mc['M_0++_std']:.3f} GeV")
+    print(
+        f"  M(2++) = {mc['M_2++_mean']:.3f} ± {mc['M_2++_std']:.3f} GeV "
+        f"(ratio = {mc['ratio_2pp_mean']:.3f} ± {mc['ratio_2pp_std']:.3f})"
+    )
+    print(
+        f"  M(0-+) = {mc['M_0-+_mean']:.3f} ± {mc['M_0-+_std']:.3f} GeV "
+        f"(ratio = {mc['ratio_0mp_mean']:.3f} ± {mc['ratio_0mp_std']:.3f})\n"
+    )
 
 
 if __name__ == "__main__":
