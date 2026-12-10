@@ -171,7 +171,7 @@ def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-8):
     """
     Somme les 8 configurations triangulaires RGZ pondérées par R_α R_β R_γ
     dans la région de genre espace Q^2 = -t >= 0, en incluant le facteur
-    d'habillage monopolaire du courant externe.
+    d'habillage dipolaire Bethe-Salpeter du sommet externe.
     """
     q2 = float(q2_spacelike)
     if q2 < 0.0:
@@ -193,7 +193,7 @@ def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-8):
                 )
                 tri_sum += weight * c0_val
 
-    vertex_dressing = 1.0 / (1.0 + q2 / (1.15 * m_g_sq))
+    vertex_dressing = 1.0 / ((1.0 + q2 / (0.64 * m_g_sq)) ** 2)
     return tri_sum * vertex_dressing
 
 
