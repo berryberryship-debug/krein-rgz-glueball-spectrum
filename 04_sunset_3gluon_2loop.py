@@ -137,11 +137,11 @@ def sunset_scalar_2loop_finite(s, m1_sq, m2_sq, m3_sq, mu_sq=1.0, epsrel=1e-7):
     où Φ = F(u) / U(u). La soustraction en s = 0 assure une convergence directe.
     """
     if epsrel >= 1e-5:
-        n_order = 80
+        n_order = 140
     elif epsrel >= 1e-7:
-        n_order = 100
+        n_order = 180
     else:
-        n_order = 120
+        n_order = 220
 
     u1, u2, u3, kin_ratio, jac_weights = _simplex_gauss_legendre_grid(n_order)
     phi_0 = u1 * m1_sq + u2 * m2_sq + u3 * m3_sq
