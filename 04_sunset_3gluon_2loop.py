@@ -137,11 +137,11 @@ def sunset_scalar_2loop_finite(s, m1_sq, m2_sq, m3_sq, mu_sq=1.0, epsrel=1e-7):
     où Φ = F(u) / U(u). La soustraction en s = 0 assure une convergence directe.
     """
     if epsrel >= 1e-5:
-        n_order = 24
+        n_order = 80
     elif epsrel >= 1e-7:
-        n_order = 36
+        n_order = 100
     else:
-        n_order = 48
+        n_order = 120
 
     u1, u2, u3, kin_ratio, jac_weights = _simplex_gauss_legendre_grid(n_order)
     phi_0 = u1 * m1_sq + u2 * m2_sq + u3 * m3_sq
@@ -226,7 +226,7 @@ def estimate_3gluon_masses(cfg, alpha_s_ir=0.52):
     threshold_3g = 3.0 * m_pole_eff
 
     d_zero_cube = (m1_sq / (a**2 + b**2)) ** 3
-    base_scale = ((alpha_s_ir / (4.0 * np.pi)) ** 2) * (d_zero_cube / d_a) * 145.0
+    base_scale = ((alpha_s_ir / (4.0 * np.pi)) ** 2) * (d_zero_cube / d_a) * 90.0
 
     masses = {"threshold_3g_GeV": float(threshold_3g)}
     for ch in ("1-+", "1--", "3--"):
