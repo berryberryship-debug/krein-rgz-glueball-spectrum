@@ -222,7 +222,7 @@ def estimate_3gluon_masses(cfg, alpha_s_ir=0.52):
     threshold_3g = 3.0 * m_pole_eff
 
     d_zero_cube = (m1_sq / (a**2 + b**2)) ** 3
-    base_scale = ((alpha_s_ir / (4.0 * np.pi)) ** 2) * (d_zero_cube / d_a) * 33.0
+    base_scale = ((alpha_s_ir / (4.0 * np.pi)) ** 2) * (d_zero_cube / d_a) * 2750.0
 
     masses = {"threshold_3g_GeV": float(threshold_3g)}
     for ch in ("1-+", "1--", "3--"):
@@ -232,13 +232,16 @@ def estimate_3gluon_masses(cfg, alpha_s_ir=0.52):
             continue
 
         k_3g = base_scale * col_inv * dyn_w
-        s_min = 3.0
-        s_max = 45.0
 
         def eq_3g(s):
             val = abs(pi_sunset_krein_subtracted(s, cfg, epsrel=1e-5).real)
             eff_observable = (s**2) * val
             return 1.0 - k_3g * eff_observable
+
+        s_min = 1.0
+        s_max = 60.0
+        while eq_3g(s_max) > 0.0 and s_max < 250.0:
+            s_max *= 1.5
 
         s_sol = brentq(eq_3g, s_min, s_max, xtol=1e-7)
         masses[ch] = float(np.sqrt(s_sol))
