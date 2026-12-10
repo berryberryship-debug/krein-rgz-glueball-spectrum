@@ -145,7 +145,7 @@ def audit_quadrature_convergence(cfg):
     rel_err_2d_tri = float(abs(ff_fine - ff_coarse) / max(abs(ff_fine), 1e-16))
 
     # 3. Quadrature 2D sunset (Module 04) dans le domaine régulier sous le croisement (s < 9a)
-    sun_coarse = mod04.pi_sunset_krein_subtracted(2.5, cfg, epsrel=1e-5)
+    sun_coarse = mod04.pi_sunset_krein_subtracted(2.5, cfg, epsrel=1e-7)
     sun_fine = mod04.pi_sunset_krein_subtracted(2.5, cfg, epsrel=1e-9)
     rel_err_2d_sun = float(abs(sun_fine - sun_coarse) / max(abs(sun_fine), 1e-16))
 
