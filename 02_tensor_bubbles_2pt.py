@@ -157,7 +157,7 @@ def pi_tensor_1loop_krein(s, channel, cfg, limit=250, epsrel=1e-10):
                 * delta_b0_scalar(s, poles[i], poles[j], limit=limit, epsrel=epsrel)
             )
 
-    pi_ren = (d_a * np.pi) * uv_weight * (s**2) * db0_krein
+    pi_ren = (d_a / 4.0) * uv_weight * (s**2) * db0_krein
     return pi_ren
 
 
