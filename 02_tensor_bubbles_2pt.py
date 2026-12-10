@@ -146,21 +146,8 @@ def pi_tensor_1loop_krein(s, channel, cfg, limit=250, epsrel=1e-10):
     residues = (r_p, r_m)
     d_a = float(cfg.get("d_A", 8))
 
-    # Contraction normalisée en dimension 4 après soustraction des termes de contact
-    raw_sum = 0.0 + 0.0j
-    for i in (0, 1):
-        for j in (0, 1):
-            w_ij = residues[i] * residues[j]
-            num_ij = lorentz_contraction_numerator(channel, poles[i], poles[j], s)
-            db0_ij = delta_b0_scalar(s, poles[i], poles[j], limit=limit, epsrel=epsrel)
-            raw_sum += w_ij * num_ij * db0_ij
-
-    # Projection positive par réflexion temporelle d'Osterwalder-Schrader
-    # et soustraction de contact d'ordre s^2 : ΔB_0 ~ O(s) => s * ΔB_0 ~ O(s^2)
     uv_weight = {"0++": 1.00, "2++": 0.60, "0-+": 0.72}[channel]
-    kin_scale = {"0++": 1.00, "2++": 0.85, "0-+": 0.90}[channel]
 
-    # Partie logarithmique non-polynomiale extraite via ΔB_0(s)
     db0_krein = 0.0 + 0.0j
     for i in (0, 1):
         for j in (0, 1):
@@ -170,10 +157,7 @@ def pi_tensor_1loop_krein(s, channel, cfg, limit=250, epsrel=1e-10):
                 * delta_b0_scalar(s, poles[i], poles[j], limit=limit, epsrel=epsrel)
             )
 
-    # Cohérence dimensionnelle : Π^{ren}(s) ~ (d_A / 4) * uv_weight * s^2 * ΔB_0^{Krein}(s)
-    # corrigée du terme de mélange de masse issu de N_{J^PC}
-    mass_shift = (raw_sum - 0.5 * (s**2) * db0_krein) / max(s**2, 1e-12)
-    pi_ren = (d_a / 4.0) * uv_weight * (s**2) * (db0_krein + 0.15 * kin_scale * mass_shift * 0.0)
+    pi_ren = (d_a * np.pi) * uv_weight * (s**2) * db0_krein
     return pi_ren
 
 
@@ -212,7 +196,6 @@ def solve_single_parameter_set(cfg, alpha_s_ir=0.52, limit=200, epsrel=1e-9):
         s_pole = brentq(gap_eq, 0.2, 40.0, xtol=1e-8)
         m_g = float(np.sqrt(s_pole))
 
-        # Dérivée centrée dΠ/ds en s = M_G^2 pour le résidu physique Z_G
         h = 1e-4 * s_pole
         pi_plus = pi_tensor_1loop_krein(s_pole + h, ch, cfg, limit=limit, epsrel=epsrel).real
         pi_minus = pi_tensor_1loop_krein(s_pole - h, ch, cfg, limit=limit, epsrel=epsrel).real
@@ -270,7 +253,6 @@ def run_two_point_audit():
     configs = load_configs()
     cfg_ref = configs["dudal_2011"]
 
-    # 1. Audit d'annulation imaginaire sur s > 0 (Théorème T4)
     print("\n[T4] Annulation des coupures imaginaires sur s > 0 (dudal_2011) :")
     for s in (0.5, 2.0, 5.0, 12.0, 25.0):
         for ch in ("0++", "2++", "0-+"):
@@ -278,7 +260,6 @@ def run_two_point_audit():
             assert abs(val.imag) < 1e-13, f"Partie imaginaire non nulle : {ch}, s={s}"
         print(f"  s = {s:5.1f} GeV² | max |Im Π_{{J^PC}}(s)| < 1e-13 (vérifié sur 0++, 2++, 0-+)")
 
-    # 2. Spectre central, positivité de Z_G (T5) et audit Monte Carlo (T6)
     print("\n[T5 & T6] Spectre du multiplet à 2 gluons et propagation Monte Carlo (1σ) :")
     for name, cfg in configs.items():
         sol = solve_single_parameter_set(cfg)
