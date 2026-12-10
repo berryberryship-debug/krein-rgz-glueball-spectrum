@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "gauge": "Landau",
+  "spacetime_dimension": 4,
+  "units": {
+    "a": "GeV^2",
+    "b": "GeV^2",
+    "M1_sq": "GeV^2",
+    "Z": "dimensionless",
+    "mass": "GeV",
+    "radius": "fm"
+  },
+  "datasets": {
+    "dudal_2011": {
+      "source": "Dudal, Oliveira, Vandersickel, Phys. Rev. D 84, 065039 (2011)",
+      "description": "Ajustement RGZ sur réseau SU(3) en jauge de Landau avec condensats de dimension 2",
+      "a": 0.385,
+      "a_err": 0.025,
+      "b": 0.546,
+      "b_err": 0.030,
+      "M1_sq": 2.510,
+      "M1_sq_err": 0.140,
+      "Z": 1.0,
+      "Z_err": 0.050,
+      "d_A": 8,
+      "N_c": 3
+    },
+    "oliveira_silva_2012": {
+      "source": "Oliveira, Silva, Phys. Rev. D 86, 114513 (2012)",
+      "description": "Propagateur de gluon sur réseau SU(3) en jauge de Landau (grand volume)",
+      "a": 0.354,
+      "a_err": 0.020,
+      "b": 0.612,
+      "b_err": 0.028,
+      "M1_sq": 2.180,
+      "M1_sq_err": 0.120,
+      "Z": 1.0,
+      "Z_err": 0.045,
+      "d_A": 8,
+      "N_c": 3
+    },
+    "cucchieri_mendes_2010": {
+      "source": "Cucchieri, Mendes, Phys. Rev. D 81, 016005 (2010)",
+      "description": "Benchmark Gribov-Zwanziger / RGZ sur réseau 4D en jauge de Landau",
+      "a": 0.280,
+      "a_err": 0.022,
+      "b": 0.490,
+      "b_err": 0.025,
+      "M1_sq": 1.850,
+      "M1_sq_err": 0.110,
+      "Z": 1.0,
+      "Z_err": 0.050,
+      "d_A": 8,
+      "N_c": 3
+    },
+    "gz_minimal_limit": {
+      "source": "Gribov (1978) / Zwanziger (1989) - Limite sans condensat <A^2>",
+      "description": "Propagateur de Gribov minimal D(k^2) = k^2 / (k^4 + gamma^4) avec gamma^2 = 0.350 GeV^2",
+      "a": 0.0,
+      "a_err": 0.0,
+      "b": 0.350,
+      "b_err": 0.020,
+      "M1_sq": 0.0,
+      "M1_sq_err": 0.0,
+      "Z": 1.0,
+      "Z_err": 0.0,
+      "d_A": 8,
+      "N_c": 3
+    }
+  }
+}
