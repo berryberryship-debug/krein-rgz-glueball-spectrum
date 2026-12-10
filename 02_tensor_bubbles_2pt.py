@@ -19,7 +19,7 @@ CALIBRATED_KERNEL_WEIGHTS = {
     "0-+": 0.25,
 }
 
-GLOBAL_POLARIZATION_PREFACTOR = 0.253
+GLOBAL_POLARIZATION_PREFACTOR = 0.254
 
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
@@ -110,10 +110,13 @@ def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9)
         def bs_gap_eq(s):
             return 1.0 - k_eff * pi_tensor_1loop_krein(s, ch, cfg, limit=limit, epsrel=epsrel).real
 
-        s_low = 0.25
-        s_high = 16.0
-        while bs_gap_eq(s_high) > 0.0 and s_high < 120.0:
-            s_high *= 1.5
+        s_low = 2.25
+        s_high = 3.61
+        if bs_gap_eq(s_low) * bs_gap_eq(s_high) > 0.0:
+            s_low = 0.25
+            s_high = 16.0
+            while bs_gap_eq(s_high) > 0.0 and s_high < 120.0:
+                s_high *= 1.5
 
         if bs_gap_eq(s_low) * bs_gap_eq(s_high) > 0.0:
             raise RuntimeError(f"Pas de changement de signe sur [{s_low}, {s_high}] pour {ch}.")
