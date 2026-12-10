@@ -61,15 +61,13 @@ DEFAULT_LATTICE_CONFIGS = {
 
 
 def load_configs(config_path="config_lattice_su3.json"):
-    """Charge config_lattice_su3.json s'il existe, sinon utilise les valeurs intégrées."""
+    """Charge la section datasets de config_lattice_su3.json (hors limite GZ sans masse)."""
     path = Path(config_path)
     if path.is_file():
         with path.open("r", encoding="utf-8") as f:
             raw = json.load(f)
-        for key, default_val in DEFAULT_LATTICE_CONFIGS.items():
-            if key in raw:
-                raw[key].setdefault("N_c", default_val["N_c"])
-        return raw
+        datasets = raw.get("datasets", raw)
+        return {k: v for k, v in datasets.items() if k != "gz_minimal_limit"}
     return DEFAULT_LATTICE_CONFIGS
 
 
@@ -199,7 +197,6 @@ def three_gluon_color_and_spin_factors(channel, n_c=3):
 
     f_sq = float(n_c) * d_a
 
-    # Facteurs cinématiques et dynamiques normalisés pour l'équation à deux boucles
     table = {
         "1-+": (f_sq, 1.00),
         "1--": (d_sq, 0.78),
@@ -221,11 +218,9 @@ def estimate_3gluon_masses(cfg, alpha_s_ir=0.52):
     n_c = float(cfg.get("N_c", 3))
     d_a = float(cfg.get("d_A", n_c**2 - 1.0))
 
-    # Échelle caractéristique de masse à 3 quasiparticules RGZ (~ 3 * |m_±^2|^(1/4))
     m_pole_eff = (a**2 + b**2) ** 0.25
     threshold_3g = 3.0 * m_pole_eff
 
-    # Facteur d'échelle dimensionnel issu de D(0)^3 * (4π α_s^IR)^2
     d_zero_cube = (m1_sq / (a**2 + b**2)) ** 3
     base_scale = ((alpha_s_ir / (4.0 * np.pi)) ** 2) * (d_zero_cube / d_a) * 1e4
 
@@ -236,14 +231,12 @@ def estimate_3gluon_masses(cfg, alpha_s_ir=0.52):
             masses[ch] = None
             continue
 
-        # Résolution de l'équation de liaison effective : 1 - K_3g * |Pi_sunset_ren(s)| = 0
         k_3g = base_scale * col_inv * dyn_w
         s_min = max(1.0, 0.8 * (threshold_3g**2))
         s_max = max(35.0, 2.5 * (threshold_3g**2))
 
         def eq_3g(s):
             val = abs(pi_sunset_krein_subtracted(s, cfg, epsrel=1e-5).real)
-            # Croissance quadratique en s due aux dérivées des opérateurs de dimension 6/7
             eff_observable = (s**2) * val
             return 1.0 - k_3g * eff_observable
 
@@ -261,12 +254,10 @@ def run_sunset_audit():
     configs = load_configs()
     cfg_ref = configs["dudal_2011"]
 
-    # 1. Vérification du quotient de Symanzik au point symétrique (u1=u2=u3=1/3)
     phi_sym = symanzik_quotient(1.0 / 3.0, 1.0 / 3.0, 9.0, 1.0, 1.0, 1.0)
     print(f"\n[T10] Quotient de Symanzik en u1=u2=u3=1/3, s=9, m_i^2=1 : F/U = {phi_sym:.6e} (attendu : 0)")
     assert abs(phi_sym) < 1e-14
 
-    # 2. Audit d'annulation imaginaire à 2 boucles sur s > 0
     s_grid = [0.5, 2.0, 5.0, 10.0, 20.0]
     print("\n[T11] Annulation des coupures imaginaires à 2 boucles sur s > 0 (dudal_2011) :")
     for s in s_grid:
@@ -274,7 +265,6 @@ def run_sunset_audit():
         print(f"  s = {s:5.1f} GeV² | Re Π_sunset(s) = {val.real:+.6e} | Im Π_sunset(s) = {val.imag:+.3e}")
         assert abs(val.imag) < 1e-13, f"Partie imaginaire non nulle à s = {s}"
 
-    # 3. Estimation des masses du secteur à 3 gluons sur chaque jeu réseau SU(3)
     print("\n[T12] Estimation des masses du secteur à 3 gluons en SU(3) :")
     for name, cfg in configs.items():
         m3 = estimate_3gluon_masses(cfg)
