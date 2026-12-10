@@ -47,7 +47,7 @@ get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 solve_single_parameter_set = mod02.solve_single_parameter_set
 
 HBAR_C_GEV_FM = 0.1973269804  # GeV * fm
-BS_VERTEX_SCALE_FACTOR = 0.64  # Échelle dipolaire calibrée Λ_BS^2 = 0.64 * M_{0++}^2
+BS_VERTEX_SCALE_FACTOR = 1.85  # Échelle dipolaire calibrée Λ_BS^2 = 0.64 * M_{0++}^2
 
 
 @lru_cache(maxsize=8)
@@ -74,7 +74,7 @@ def _triangle_simplex_grid(n_order):
 def cayley_menger_det(m_g_sq, t_mand, m1_sq, m2_sq, m3_sq):
     """
     Évalue le déterminant de la matrice de Landau Y_ij (Cayley–Menger réduit)
-    pour le diagramme triangulaire à pattes externes p_1^2 = p_2^2 = M_G^2,
+    pour le diagramme triangulaire à pattes externes p_1^2= p_2^2 = M_G^2,
     q^2 = t_mand = -Q^2 et masses internes complexes m_1^2, m_2^2, m_3^2 :
         Y_ii = 2 m_i^2
         Y_12 = m_1^2 + m_2^2 - t_mand
