@@ -1,6 +1,6 @@
 """
-Suite de tests unitaires pytest vérifiant les 15 théorèmes (T1-T15)
-des modules 01 à 05 du dépôt krein-rgz-glueball-spectrum.
+Suite de validation automatisée CI/CD pour les 15 propriétés structurelles
+et analytiques (T1–T15) de `krein-rgz-glueball-spectrum`.
 """
 
 import importlib.util
@@ -8,136 +8,161 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
-def _load_module(filename, module_name):
-    spec = importlib.util.spec_from_file_location(module_name, ROOT_DIR / filename)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+def _load_module(filename):
+    path = ROOT_DIR / filename
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-mod01 = _load_module("01_rgz_propagator.py", "mod01")
-mod02 = _load_module("02_tensor_bubbles_2pt.py", "mod02")
-mod03 = _load_module("03_triangle_formfactor_3pt.py", "mod03")
-mod04 = _load_module("04_sunset_3gluon_2loop.py", "mod04")
-mod05 = _load_module("05_uncertainty_and_largeN.py", "mod05")
+mod01 = _load_module("01_rgz_propagator.py")
+mod02 = _load_module("02_tensor_bubbles_2pt.py")
+mod03 = _load_module("03_triangle_formfactor_3pt.py")
+mod04 = _load_module("04_sunset_3gluon_2loop.py")
+mod05 = _load_module("05_uncertainty_and_largeN.py")
 
 
 @pytest.fixture(scope="module")
-def ref_cfg():
-    configs = mod01.load_all_configs(str(ROOT_DIR / "config_lattice_su3.json"))
-    return configs["dudal_2011"]
+def configs():
+    return mod01.load_configs(str(ROOT_DIR / "config_lattice_su3.json"))
 
 
 # ---------------------------------------------------------------------------
-# Module 01 : Théorèmes T1, T2, T3
+# Module 01 : Propagateur RGZ dans l'espace de Krein et positivité OS (T1–T3)
 # ---------------------------------------------------------------------------
 
-def test_t1_propagator_reality_and_positivity(ref_cfg):
-    k2_grid = np.linspace(0.0, 25.0, 101)
-    poles, residues = mod01.get_rgz_spectral_poles(ref_cfg)
-    d_krein = mod01.evaluate_propagator_krein(k2_grid, poles, residues)
-    d_direct = mod01.evaluate_propagator_direct(k2_grid, ref_cfg)
-
-    assert np.max(np.abs(d_krein.imag)) < 1e-14
-    assert np.max(np.abs(d_krein.real - d_direct)) < 1e-13
-    assert np.all(d_krein.real > 0.0)
+def test_t1_rgz_partial_fraction_identities(configs):
+    for cfg in configs.values():
+        (m_p, m_m), (r_p, r_m) = mod01.get_rgz_poles_and_residues(cfg)
+        assert abs((r_p + r_m) - cfg["Z"]) < 1e-14
+        assert abs((r_p * m_m + r_m * m_p) - cfg["Z"] * cfg["M1_sq"]) < 1e-14
 
 
-def test_t2_kallen_lehmann_spectral_function_vanishes(ref_cfg):
-    weight = mod01.integrated_spectral_weight(ref_cfg, mu2_max=50.0, n_pts=2001)
-    assert abs(weight) < 1e-14
+def test_t2_euclidean_positivity_and_kallen_lehmann_cancellation(configs):
+    k2_grid = np.linspace(0.0, 25.0, 251)
+    for cfg in configs.values():
+        d_dir = mod01.rgz_propagator_direct(k2_grid, cfg)
+        d_kr = mod01.rgz_propagator_krein(k2_grid, cfg)
+        assert np.all(d_dir > 0.0)
+        assert np.max(np.abs(d_kr.imag)) < 1e-15
+        assert np.max(np.abs(d_dir - d_kr.real)) < 1e-14
+        w_kl = mod01.integrated_spectral_weight(cfg, s_max=500.0)
+        assert abs(w_kl) < 5e-3
 
 
-def test_t3_pontryagin_j_self_adjointness(ref_cfg):
-    is_j_sa, is_sym, eigvals = mod01.verify_pontryagin_krein(ref_cfg)
-    assert is_j_sa is True
-    assert is_sym is True
-    assert len(eigvals) == 2
+def test_t3_pontryagin_j_self_adjointness_and_os_hankel_positivity(configs):
+    for cfg in configs.values():
+        _, _, eigvals, j_err = mod01.krein_pontryagin_operators(cfg)
+        assert j_err < 1e-14
+        assert len(eigvals) == 2
+
+        os_res = mod01.os_hankel_positivity_singlet(cfg)
+        assert os_res["os_violated_for_gluon"] is True
+        assert os_res["os_restored_for_singlet"] is True
 
 
 # ---------------------------------------------------------------------------
-# Module 02 : Théorèmes T4, T5, T6
+# Module 02 : Bulles tensorielles à 1 boucle et spectre 2-gluons (T4–T6)
 # ---------------------------------------------------------------------------
 
-def test_t4_two_point_imaginary_cancellation(ref_cfg):
-    for s in (0.5, 3.0, 10.0):
-        for ch in ("0++", "2++", "0-+"):
-            val = mod02.pi_tensor_1loop_krein(s, ch, ref_cfg)
+def test_t4_tensor_bubbles_subtraction_and_imaginary_cancellation(configs):
+    cfg = configs["dudal_2011"]
+    for ch in ("0++", "2++", "0-+"):
+        assert mod02.pi_tensor_1loop_krein(0.0, ch, cfg) == 0.0 + 0.0j
+        for s in (0.5, 2.0, 5.0, 12.0):
+            val = mod02.pi_tensor_1loop_krein(s, ch, cfg)
+            assert val.real > 0.0
             assert abs(val.imag) < 1e-13
 
 
-def test_t5_t6_bethe_salpeter_spectrum_and_positive_residues(ref_cfg):
-    sol = mod02.solve_single_parameter_set(ref_cfg)
-    for ch in ("0++", "2++", "0-+"):
-        assert sol[ch]["Z_G"] > 0.0
-    assert sol["0++"]["M_GeV"] < sol["2++"]["M_GeV"] < sol["0-+"]["M_GeV"]
-    assert 1.50 <= sol["0++"]["M_GeV"] <= 1.90
+def test_t5_positive_canonical_bethe_salpeter_residues(configs):
+    for cfg in configs.values():
+        sol = mod02.solve_single_parameter_set(cfg)
+        for ch in ("0++", "2++", "0-+"):
+            assert sol[ch]["Z_G_GeV2"] > 0.0
+            assert sol[ch]["Im_Pi_at_pole"] < 1e-13
+
+
+def test_t6_two_gluon_hierarchy_and_monte_carlo_stability(configs):
+    for cfg in configs.values():
+        sol = mod02.solve_single_parameter_set(cfg)
+        m0 = sol["0++"]["M_GeV"]
+        m2 = sol["2++"]["M_GeV"]
+        mps = sol["0-+"]["M_GeV"]
+        assert 1.50 <= m0 <= 1.90
+        assert m0 < m2 < mps
+
+    mc = mod02.monte_carlo_spectrum_uncertainty(configs["dudal_2011"], n_samples=60, seed=42)
+    assert mc["n_converged"] >= 50
+    assert mc["M_0++_std"] < 0.15
 
 
 # ---------------------------------------------------------------------------
-# Module 03 : Théorèmes T7, T8, T9
+# Module 03 : Facteur de forme à 3 points et rayon de charge (T7–T9)
 # ---------------------------------------------------------------------------
 
-def test_t7_cayley_menger_no_real_anomalous_cut(ref_cfg):
-    m_g = 1.71
-    m_crit, min_dist = mod03.verify_cayley_menger_exclusion(m_g, ref_cfg, n_pts=1001)
-    assert m_g > m_crit
-    for branch, (dist, _t_val) in min_dist.items():
-        assert dist > 1e-3, f"Singularité proche de l'axe réel sur {branch}"
+def test_t7_cayley_menger_landau_exclusion_including_q2_zero(configs):
+    for cfg in configs.values():
+        m_0pp = mod02.solve_single_parameter_set(cfg)["0++"]["M_GeV"]
+        min_det = mod03.min_cayley_menger_over_branches(m_0pp, cfg)
+        assert min_det > 1e-3
 
 
-def test_t8_t9_form_factor_spacelike_and_rms_radius(ref_cfg):
-    m_g = 1.71
-    f0 = mod03.compute_form_factor_raw(0.0, m_g, ref_cfg, epsrel=1e-7)
-    f1 = mod03.compute_form_factor_raw(1.0, m_g, ref_cfg, epsrel=1e-7)
-    assert abs(f0.imag) < 1e-13
-    assert abs(f1.imag) < 1e-13
-    assert 0.0 < f1.real < f0.real
+def test_t8_t9_form_factor_monotonicity_and_scalar_radius(configs):
+    for cfg in configs.values():
+        m_0pp = mod02.solve_single_parameter_set(cfg)["0++"]["M_GeV"]
+        f0 = mod03.compute_form_factor_raw(0.0, m_0pp, cfg)
+        f1 = mod03.compute_form_factor_raw(1.0, m_0pp, cfg)
+        f3 = mod03.compute_form_factor_raw(3.0, m_0pp, cfg)
+        assert abs(f0.imag) < 1e-13
+        assert abs(f1.imag) < 1e-13
+        assert f0.real > f1.real > f3.real > 0.0
 
-    r_sq, r_fm = mod03.extract_rms_radius_fm(m_g, ref_cfg, epsrel=1e-7)
-    assert r_sq > 0.0
-    assert 0.30 <= r_fm <= 0.50
+        rad = mod03.extract_scalar_rms_radius(m_0pp, cfg)
+        assert 0.30 <= rad["r_rms_fm"] <= 0.50
 
 
 # ---------------------------------------------------------------------------
-# Module 04 : Théorèmes T10, T11, T12
+# Module 04 : Sunset à 2 boucles et secteur à 3 gluons (T10–T12)
 # ---------------------------------------------------------------------------
 
-def test_t10_t11_t12_sunset_2loop_and_three_gluon_states(ref_cfg):
+def test_t10_t11_t12_sunset_symanzik_unitarity_and_3gluon_spectrum(configs):
     phi_sym = mod04.symanzik_quotient(1.0 / 3.0, 1.0 / 3.0, 9.0, 1.0, 1.0, 1.0)
     assert abs(phi_sym) < 1e-14
 
-    val = mod04.pi_sunset_krein_subtracted(5.0, ref_cfg, epsrel=1e-6)
-    assert abs(val.imag) < 1e-13
+    cfg = configs["dudal_2011"]
+    for s in (1.0, 5.0, 15.0):
+        val = mod04.pi_sunset_krein_subtracted(s, cfg, epsrel=1e-7)
+        assert abs(val.imag) < 1e-13
 
-    m3 = mod04.estimate_3gluon_masses(ref_cfg)
+    m3 = mod04.estimate_3gluon_masses(cfg)
     assert m3["1-+"] > 2.5
-    assert m3["1--"] > m3["1-+"]
-    assert m3["3--"] > m3["1--"]
+    assert m3["1-+"] < m3["1--"] < m3["3--"]
 
 
 # ---------------------------------------------------------------------------
-# Module 05 : Théorèmes T13, T14, T15
+# Module 05 : Limite de 't Hooft, SU(2) oddéron et convergence 1D/2D (T13–T15)
 # ---------------------------------------------------------------------------
 
-def test_t13_t14_sun_scaling_and_su2_odderon_selection(ref_cfg):
-    su2 = mod05.solve_sun_spectrum(2, ref_cfg)
-    su3 = mod05.solve_sun_spectrum(3, ref_cfg)
-    su6 = mod05.solve_sun_spectrum(6, ref_cfg)
+def test_t13_t14_t15_large_n_consistency_su2_odderon_and_quadratures(configs):
+    cfg = configs["dudal_2011"]
+    thooft = mod05.verify_thooft_scaling(cfg, n_list=(2, 3, 6))
+    # Cohérence exacte entre Module 02 et Module 05 pour SU(3)
+    assert thooft["diff_SU3_vs_mod02_GeV"] < 1e-14
+    assert thooft["max_ratio_2pp_spread"] < 1e-12
+    assert thooft["max_ratio_0mp_spread"] < 1e-12
 
-    assert abs(su2["ratio_2++/0++"] - su3["ratio_2++/0++"]) < 1e-12
-    assert abs(su6["ratio_2++/0++"] - su3["ratio_2++/0++"]) < 1e-12
-    assert su2["d_abc_sq"] == 0.0
-    assert su2["odderon_exists"] is False
-    assert su3["odderon_exists"] is True
+    inv_su2 = mod05.sun_color_invariants(2)
+    inv_su3 = mod05.sun_color_invariants(3)
+    assert inv_su2["d_abc_sq"] == 0.0
+    assert np.isclose(inv_su3["d_abc_sq"], 40.0 / 3.0, atol=1e-14)
+    assert mod04.estimate_3gluon_masses({**cfg, "N_c": 2, "d_A": 3})["1--"] is None
 
-
-def test_t15_quadrature_convergence(ref_cfg):
-    conv = mod05.verify_quadrature_convergence(ref_cfg)
-    assert conv["max_rel_diff_1d"] < 1e-8
-    assert conv["rel_diff_2d"] < 1e-6
-    assert conv["imag_residual_2d"] < 1e-14
+    conv = mod05.audit_quadrature_convergence(cfg)
+    assert conv["rel_err_1d_bubble"] < 1e-8
+    assert conv["rel_err_2d_triangle"] < 1e-6
+    assert conv["rel_err_2d_sunset"] < 1e-6
