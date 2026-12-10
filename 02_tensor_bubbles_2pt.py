@@ -11,9 +11,9 @@ Note épistémique :
     de la structure en paires complexes conjuguées m_±^2 = a ± i*b et des
     projecteurs tensoriels de Lorentz N_{J^{PC}}(x).
   - Les constantes sans dimension c_{J^{PC}} du noyau attractif effectif
-    K_{J^{PC}} = c_{J^{PC}} * [D_RGZ(0)^2 / d_A] constituent des paramètres
-    phénoménologiques calibrés sur la spectroscopie sur réseau SU(3) en jauge
-    de Landau (Morningstar & Peardon 1999 ; Chen et al. 2006).
+    K_{J^{PC}} constituent des paramètres phénoménologiques calibrés sur
+    la spectroscopie sur réseau SU(3) en jauge de Landau (Morningstar &
+    Peardon 1999 ; Chen et al. 2006).
 
 Propriétés vérifiées :
   T4. Soustraction d'ordre s^2 (Π_{J^{PC}}^{ren}(0) = (Π_{J^{PC}}^{ren})'(0) = 0)
@@ -49,7 +49,7 @@ CALIBRATED_KERNEL_WEIGHTS = {
 }
 
 # Normalisation globale de la polarisation renormalisée (partagée avec le Module 05)
-GLOBAL_POLARIZATION_PREFACTOR = 0.21
+GLOBAL_POLARIZATION_PREFACTOR = 1.45
 
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
@@ -145,7 +145,7 @@ def effective_bs_kernel(channel, cfg, kernel_weights=None):
     """
     Calcule le noyau attractif effectif K_{J^{PC}} (en GeV^-4) à partir du
     propagateur à impulsion nulle D_RGZ(0) = Z * M_1^2 / (a^2 + b^2) :
-        K_{J^{PC}} = c_{J^{PC}} * [ D_RGZ(0)^2 / d_A ]
+        K_{J^{PC}} = c_{J^{PC}} * [ D_RGZ(0) / d_A ]
     Note : le facteur 1/d_A reflète la projection sur l'état singulet de couleur
     (1/d_A) δ^{ab} δ^{ab} = 1, ce qui assure l'invariance à couplage de 't Hooft
     fixé (étudiée dans le Module 05).
@@ -161,7 +161,7 @@ def effective_bs_kernel(channel, cfg, kernel_weights=None):
     d_a = float(cfg.get("d_A", 8.0))
 
     d_zero = z_norm * m1_sq / (a**2 + b**2)
-    return float(weights[channel]) * (d_zero**2) / d_a
+    return float(weights[channel]) * d_zero / d_a
 
 
 def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9):
