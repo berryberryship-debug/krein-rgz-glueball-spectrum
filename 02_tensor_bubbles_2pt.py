@@ -49,7 +49,7 @@ CALIBRATED_KERNEL_WEIGHTS = {
 }
 
 # Normalisation globale de la polarisation renormalisée (partagée avec le Module 05)
-GLOBAL_POLARIZATION_PREFACTOR = 0.52
+GLOBAL_POLARIZATION_PREFACTOR = 0.14
 
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
