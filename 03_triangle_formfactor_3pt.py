@@ -136,12 +136,12 @@ def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-7):
     avec D(x, y) = x*m1^2 + y*m2^2 + z*m3^2 - x*y*q_sq_mand - (x + y)*z*m_g_sq
     et z = 1 - x - y.
     """
-    if epsrel >= 1e-5:
-        n_order = 36
-    elif epsrel >= 1e-7:
-        n_order = 48
-    else:
+        if epsrel >= 1e-5:
         n_order = 64
+    elif epsrel >= 1e-7:
+        n_order = 80
+    else:
+        n_order = 96
 
     x, y, z, jac_weights = _triangle_simplex_grid(n_order)
     denom = (
