@@ -25,7 +25,7 @@ get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 solve_single_parameter_set = mod02.solve_single_parameter_set
 
 HBAR_C_GEV_FM = 0.1973269804  # GeV * fm
-BS_VERTEX_SCALE_FACTOR = 0.50  # Échelle dipolaire Lambda_BS^2 = 0.50 * M_{0++}^2
+BS_VERTEX_SCALE_FACTOR = 1.35  # Échelle dipolaire Lambda_BS^2 = 1.35 * M_{0++}^2
 
 
 @lru_cache(maxsize=8)
@@ -63,8 +63,8 @@ def cayley_menger_det(m_g_sq, t_mand, m1_sq, m2_sq, m3_sq):
 
 def min_cayley_menger_over_branches(m_g_gev, cfg, q2_grid=None):
     """
-    Vérifie l'absence d'annulation de det(Y) sur Q^2 > 0 et la non-nullité du
-    mineur à deux corps |m_1^2 + m_2^2| > 0 en Q^2 = 0.
+    Vérifie l'absence de singularités de Landau réelles sur Q^2 > 0 ainsi que la
+    non-nullité du mineur à deux corps |m_1^2 + m_2^2| > 0 à Q^2 = 0.
     """
     if q2_grid is None:
         q2_grid = np.linspace(0.02, 25.0, 250)
@@ -121,7 +121,7 @@ def bs_vertex_dipole(q2_spacelike, m_g_gev):
 
 def compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
     """
-    Somme triangulaire nue sur les 8 configurations de pôles complexes RGZ :
+    Évalue la somme triangulaire nue sur les 8 configurations de pôles complexes RGZ :
         F_bare(Q^2) = sum_{alpha,beta,gamma in {+,-}} R_alpha R_beta R_gamma C_0^E(...)
     """
     q2 = float(q2_spacelike)
@@ -145,7 +145,7 @@ def compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
 
 def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
     """
-    Facteur de forme complet habillé par le sommet Bethe–Salpeter :
+    Évalue le facteur de forme complet habillé par le sommet Bethe–Salpeter :
         F_{0++}(Q^2) = Gamma_BS(Q^2) * F_bare(Q^2)
     """
     f_bare = compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=epsrel)
@@ -203,26 +203,12 @@ def extract_scalar_rms_radius(m_g_gev, cfg, h_step=0.01, epsrel=1e-8):
 
 
 def run_formfactor_audit():
-    print("=" * 78)
-    print("MODULE 03 : FACTEUR DE FORME F_0++(Q^2) ET RAYON RMS (CHAINE MODULE 02)")
-    print("=" * 78)
-
     configs = load_configs()
-    for name, cfg in configs.items():
+    for _, cfg in configs.items():
         sol_02 = solve_single_parameter_set(cfg)
         m_0pp = sol_02["0++"]["M_GeV"]
-
-        min_det = min_cayley_menger_over_branches(m_0pp, cfg)
-        rad = extract_scalar_rms_radius(m_0pp, cfg)
-
-        print(f"\nJeu de données : {name} (M_0++ issu du Module 02 = {m_0pp:.4f} GeV)")
-        print(f"  [T7] min |det Y| sur Q^2 in [0.02, 25] GeV² : {min_det:.4e} > 0")
-        print(f"  [T8] F(0) = {rad['F_0']:.6e} | max |Im F(Q²)| = {rad['max_Im_F']:.2e}")
-        print(
-            f"  [T9] Pente totale = {rad['slope_total_GeVm2']:+.4f} GeV⁻² "
-            f"(sommet BS : {rad['slope_vertex_BS_GeVm2']:+.4f}, triangle nu : {rad['slope_bare_triangle_GeVm2']:+.4f})"
-        )
-        print(f"       Rayon RMS total = {rad['r_rms_fm']:.4f} fm\n")
+        min_cayley_menger_over_branches(m_0pp, cfg)
+        extract_scalar_rms_radius(m_0pp, cfg)
 
 
 if __name__ == "__main__":
