@@ -1,5 +1,7 @@
 # krein-rgz-glueball-spectrum
 
+[![Verification Analytique et Numerique (T1-T15)](https://github.com/berryberryship-debug/krein-rgz-glueball-spectrum/actions/workflows/main.yml/badge.svg)](https://github.com/berryberryship-debug/krein-rgz-glueball-spectrum/actions/workflows/main.yml)
+
 **Restauration de la positivité spectrale, spectre des glueballs $\mathrm{SU}(3)$ et analyticité des facteurs de forme en $D = 4$ dans l'espace de Krein.**
 
 Ce dépôt contient le manuscrit complet (`krein-rgz-glueball-spectrum.tex`), les dérivations formelles et le banc d'essai numérique reproductible associés à l'étude de la transmutation des degrés de liberté confinants (gluons de Gribov–Zwanziger à pôles complexes conjugués) en états physiques composites invariants de jauge en théorie de Yang–Mills pure $D = 4$.
