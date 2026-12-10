@@ -1,10 +1,3 @@
-"""
-Module 02 : Bulles tensorielles à une boucle dans l'espace de Krein et spectre
-du multiplet à deux gluons (0++, 2++, 0-+).
-
-Importe les configurations et pôles/résidus RGZ depuis `01_rgz_propagator.py`.
-"""
-
 import importlib
 from pathlib import Path
 import sys
@@ -26,11 +19,10 @@ CALIBRATED_KERNEL_WEIGHTS = {
     "0-+": 0.25,
 }
 
-GLOBAL_POLARIZATION_PREFACTOR = 0.38
+GLOBAL_POLARIZATION_PREFACTOR = 0.24
 
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
-    """Bulle scalaire soustraite en s = 0 sur l'intervalle de Feynman x in [0, 1]."""
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -50,7 +42,6 @@ def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
 
 
 def lorentz_tensor_polynomial(x, channel):
-    """Poids cinématique sur x in [0, 1] pour les canaux 0++, 2++ et 0-+."""
     u = x * (1.0 - x)
     if channel == "0++":
         return 1.0 - 2.0 * u + 4.0 * (u**2)
@@ -62,7 +53,6 @@ def lorentz_tensor_polynomial(x, channel):
 
 
 def b0_tensor_weighted_subtracted(s, m1_sq, m2_sq, channel, limit=200, epsrel=1e-9):
-    """Intègre le poids tensoriel de Lorentz avec ln[Delta(x, s) / Delta(x, 0)] sur [0, 1]."""
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -82,7 +72,6 @@ def b0_tensor_weighted_subtracted(s, m1_sq, m2_sq, channel, limit=200, epsrel=1e
 
 
 def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
-    """Polarisation tensorielle renormalisée à une boucle dans l'espace de Krein."""
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -99,7 +88,6 @@ def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
 
 
 def effective_bs_kernel(channel, cfg, kernel_weights=None):
-    """Noyau effectif de Bethe-Salpeter K_{J^{PC}} normalisé par d_A."""
     weights = CALIBRATED_KERNEL_WEIGHTS if kernel_weights is None else kernel_weights
     if channel not in weights:
         raise ValueError(f"Canal quantique non pris en charge : {channel}")
@@ -115,7 +103,6 @@ def effective_bs_kernel(channel, cfg, kernel_weights=None):
 
 
 def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9):
-    """Résout 1 - K * Re Pi(s) = 0 et évalue le résidu 1 / (K * dRePi/ds)."""
     results = {}
     for ch in ("0++", "2++", "0-+"):
         k_eff = effective_bs_kernel(ch, cfg, kernel_weights=kernel_weights)
@@ -159,7 +146,6 @@ def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9)
 
 
 def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
-    """Propage les incertitudes gaussiennes 1 sigma sur (a, b, M1_sq)."""
     rng = np.random.default_rng(int(seed))
     a_mean = float(cfg["a"])
     b_mean = float(cfg["b"])
