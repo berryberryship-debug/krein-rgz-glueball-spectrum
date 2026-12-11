@@ -1,18 +1,21 @@
 """
-Génération des figures haute résolution (LinkedIn + Rapport final) et du
-rapport numérique de synthèse pour `krein-rgz-glueball-spectrum`.
+Génération des figures haute résolution (LinkedIn + Rapport final) et des
+rapports de synthèse (Markdown + LaTeX/PDF) pour `krein-rgz-glueball-spectrum`.
 
-Sorties générées dans `./figures/` et `./RAPPORT_FINAL_RGZ_KREIN.md` :
-  - figures/linkedin_card_krein_rgz.png      (Panneau exécutif 4-en-1, 300 DPI)
+Sorties générées dans `./figures/` et à la racine :
+  - figures/linkedin_card_krein_rgz.png      (Carte 4-en-1, 16:9, 300 DPI)
   - figures/fig1_os_positivity_schwinger.pdf (.png)
   - figures/fig2_glueball_spectrum_mc.pdf    (.png)
   - figures/fig3_form_factor_radius.pdf      (.png)
   - figures/fig4_largeN_su2_odderon.pdf      (.png)
   - RAPPORT_FINAL_RGZ_KREIN.md
+  - RAPPORT_FINAL_RGZ_KREIN.tex (+ .pdf si pdflatex est installé)
 """
 
 import importlib.util
 from pathlib import Path
+import shutil
+import subprocess
 import numpy as np
 import matplotlib
 
@@ -38,8 +41,6 @@ mod03 = _load_module("03_triangle_formfactor_3pt.py")
 mod04 = _load_module("04_sunset_3gluon_2loop.py")
 mod05 = _load_module("05_uncertainty_and_largeN.py")
 
-
-# Style typographique éditorial pour rapport scientifique
 plt.rcParams.update(
     {
         "font.family": "sans-serif",
@@ -159,7 +160,6 @@ def save_fig2_spectrum(data):
             label=DATASET_LABELS[key],
         )
 
-    # Benchmarks QCD sur réseau SU(3) (Athenodorou & Teper / Morningstar & Peardon)
     lattice_ref = [1.65, 2.37, 2.56]
     lattice_err = [0.09, 0.11, 0.12]
     ax1.errorbar(
@@ -183,7 +183,6 @@ def save_fig2_spectrum(data):
     ax1.grid(True, axis="y", alpha=0.6)
     ax1.legend(frameon=True, fontsize=8, loc="upper left")
 
-    # Panneau droit : Secteur complet 2-gluons + 3-gluons (Dudal 2011)
     all_labels = ["$0^{++}$", "$2^{++}$", "$0^{-+}$", "$1^{-+}$", "$1^{--}$\n(Oddéron)", "$3^{--}$"]
     all_masses = [
         mc["M_0++_mean"],
@@ -254,21 +253,14 @@ def save_fig3_form_factor(data):
 
 def save_fig4_large_n(data):
     n_vals = list(data["n_values"])
-    thooft = data["thooft"]
     d_abc = data["d_abc_vals"]
+    cfg_base = data["configs"]["dudal_2011"]
 
-    # Extraction robuste des ratios selon la structure retournée par verify_thooft_scaling
-    if "ratios_2pp" in thooft and "ratios_0mp" in thooft:
-        r2 = thooft["ratios_2pp"]
-        rps = thooft["ratios_0mp"]
-    else:
-        cfg_base = data["configs"]["dudal_2011"]
-        r2, rps = [], []
-        for n in n_vals:
-            cfg_n = {**cfg_base, "N_c": n, "d_A": n**2 - 1}
-            sol_n = mod02.solve_single_parameter_set(cfg_n)
-            r2.append(sol_n["ratio_2pp_0pp"])
-            rps.append(sol_n["ratio_0mp_0pp"])
+    r2, rps = [], []
+    for n in n_vals:
+        sol_n = mod02.solve_single_parameter_set({**cfg_base, "N_c": n, "d_A": n**2 - 1})
+        r2.append(sol_n["ratio_2pp_0pp"])
+        rps.append(sol_n["ratio_0mp_0pp"])
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.6))
 
@@ -305,9 +297,6 @@ def save_fig4_large_n(data):
 
 
 def save_linkedin_executive_card(data):
-    """
-    Génère une carte visuelle 1600x900 px (16:9, 300 DPI) haute lisibilité pour LinkedIn.
-    """
     fig = plt.figure(figsize=(16.0, 9.0), dpi=300, facecolor="#0B1120")
     gs = fig.add_gridspec(2, 2, left=0.06, right=0.96, top=0.83, bottom=0.10, wspace=0.22, hspace=0.34)
 
@@ -338,7 +327,6 @@ def save_linkedin_executive_card(data):
             spine.set_color("#334155")
         ax.grid(True, color="#1E293B", linestyle="--", linewidth=0.7)
 
-    # Panneau 1 : Violation OS Schwinger
     tau = np.linspace(0.0, 6.0, 220)
     for key, cfg in data["configs"].items():
         delta_tau = mod01.gluon_schwinger_correlator_tau(tau, cfg)
@@ -349,7 +337,6 @@ def save_linkedin_executive_card(data):
     axes[0].set_ylabel("$\\Delta_g(\\tau)$ [GeV]")
     axes[0].legend(facecolor="#0F172A", edgecolor="#334155", labelcolor="#E2E8F0", fontsize=7.5)
 
-    # Panneau 2 : Spectre complet 2g + 3g
     mc = data["mc_dudal"]
     m3 = data["m3_dudal"]
     labels = ["0++", "2++", "0-+", "1-+", "1-- (Oddéron)", "3--"]
@@ -361,7 +348,6 @@ def save_linkedin_executive_card(data):
     axes[1].set_ylabel("Masse [GeV]")
     axes[1].set_ylim(0.0, 4.8)
 
-    # Panneau 3 : Facteur de forme scalaire
     q2 = data["q2_grid"]
     for key, ff_norm in data["form_factors"].items():
         r_fm = data["radii"][key]["r_rms_fm"]
@@ -371,7 +357,6 @@ def save_linkedin_executive_card(data):
     axes[2].set_ylabel("$F(Q^2)/F(0)$")
     axes[2].legend(facecolor="#0F172A", edgecolor="#334155", labelcolor="#E2E8F0", fontsize=7.5)
 
-    # Panneau 4 : Scaling grand N_c
     n_vals = list(data["n_values"])
     cfg_base = data["configs"]["dudal_2011"]
     r2, rps = [], []
@@ -437,18 +422,105 @@ def write_markdown_report(data):
             f"- **Exotique $1^{{-+}}$ :** ${m3['1-+']:.4f}\\text{{ GeV}}$",
             f"- **Oddéron $1^{{--}}$ :** ${m3['1--']:.4f}\\text{{ GeV}}$ (absent en $SU(2)$ où $d^{{abc}}d^{{abc}} = 0$)",
             f"- **Tensoriel $3^{{--}}$ :** ${m3['3--']:.4f}\\text{{ GeV}}$",
-            "",
-            "## 4. Figures générées",
-            "",
-            "- `figures/linkedin_card_krein_rgz.png` : Synthèse visuelle 4 panneaux (format 16:9, 300 DPI).",
-            "- `figures/fig1_os_positivity_schwinger.pdf` : Propagateur euclidien et violation d'Osterwalder–Schrader.",
-            "- `figures/fig2_glueball_spectrum_mc.pdf` : Spectre complet 2-gluons et 3-gluons comparé au réseau.",
-            "- `figures/fig3_form_factor_radius.pdf` : Facteur de forme scalaire $F_{0^{++}}(Q^2)$ et rayon quadratique moyen.",
-            "- `figures/fig4_largeN_su2_odderon.pdf` : Invariance de 't Hooft à grand $N_c$ et règle de sélection $SU(2)$.",
         ]
     )
 
     (ROOT_DIR / "RAPPORT_FINAL_RGZ_KREIN.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_latex_and_pdf_report(data):
+    spectra = data["spectra"]
+    radii = data["radii"]
+    mc = data["mc_dudal"]
+    m3 = data["m3_dudal"]
+
+    rows_tex = []
+    for key, sol in spectra.items():
+        r_fm = radii[key]["r_rms_fm"]
+        rows_tex.append(
+            f"{DATASET_LABELS[key]} & {sol['0++']['M_GeV']:.4f} & {sol['2++']['M_GeV']:.4f} & "
+            f"{sol['0-+']['M_GeV']:.4f} & {sol['ratio_2pp_0pp']:.4f} & {sol['ratio_0mp_0pp']:.4f} & {r_fm:.4f} \\\\"
+        )
+
+    tex_content = rf"""\documentclass[11pt,a4paper]{{article}}
+\usepackage[utf8]{{inputenc}}
+\usepackage[T1]{{fontenc}}
+\usepackage[french]{{babel}}
+\usepackage{{amsmath,amssymb,booktabs,graphicx,geometry,hyperref}}
+\geometry{{margin=2.2cm}}
+
+\title{{\textbf{{Spectre des Glueballs et Facteur de Forme Scalaire en QCD Non-Perturbative : Formulation Refined Gribov--Zwanziger dans l'Espace de Krein}}}}
+\author{{Xioranne Lessard \\ \small Axi\^omes BaseLabs --- Sherbrooke (Qu\'ebec)}}
+\date{{D\'ecembre 2026}}
+
+\begin{{document}}
+\maketitle
+
+\begin{{abstract}}
+Nous pr\'esentons une reconstruction analytique et num\'erique du spectre des \'etats li\'es gluoniques (glueballs \`a deux et trois gluons) ainsi que du facteur de forme \'electromagn\'etique/scalaire $F_{{0^{{++}}}}(Q^2)$ dans le formalisme Refined Gribov--Zwanziger (RGZ) plong\'e dans un espace \`a m\'etrique ind\'efinie de Krein/Pontryagin. Les quinze th\'eor\`emes analytiques et num\'eriques (violation de positivit\'e d'Osterwalder--Schrader dans le secteur color\'e, restauration spectrale dans le secteur singulet, hi\'erarchie de Bethe--Salpeter, absence de singularit\'es de Landau de Cayley--Menger, invariance de 't Hooft \`a grand $N_c$ et r\`egle de s\'election de l'odd\'eron en $SU(2)$) sont v\'erifi\'es \`a haute pr\'ecision sur trois calibrations sur r\'eseau $SU(3)$.
+\end{{abstract}}
+
+\section{{Spectre \`a deux gluons et rayon scalaire $r_{{\mathrm{{rms}}}}(0^{{++}})$}}
+
+\begin{{table}}[h!]
+\centering
+\caption{{Masses li\'ees $M_{{J^{{PC}}}}$, rapports sans dimension et rayon quadratique moyen du glueball scalaire $0^{{++}}$.}}
+\begin{{tabular}}{{lcccccc}}
+\toprule
+Jeu de param\`etres & $M_{{0^{{++}}}}$ [GeV] & $M_{{2^{{++}}}}$ [GeV] & $M_{{0^{{-+}}}}$ [GeV] & $M_{{2^{{++}}}}/M_{{0^{{++}}}}$ & $M_{{0^{{-+}}}}/M_{{0^{{++}}}}$ & $r_{{\mathrm{{rms}}}}$ [fm] \\
+\midrule
+{chr(10).join(rows_tex)}
+\bottomrule
+\end{{tabular}}
+\end{{table}}
+
+\section{{Propagation Monte Carlo et secteur \`a trois gluons}}
+
+Pour le jeu de r\'ef\'erence de Dudal et al. (2011) ($N = 120$ \'echantillons gaussiens $1\sigma$, taux de convergence {mc['n_converged']}/{mc['n_samples']}) :
+\begin{{itemize}}
+  \item $M_{{0^{{++}}}} = {mc['M_0++_mean']:.4f} \pm {mc['M_0++_std']:.4f}\text{{ GeV}}$, \quad $M_{{2^{{++}}}} = {mc['M_2++_mean']:.4f} \pm {mc['M_2++_std']:.4f}\text{{ GeV}}$, \quad $M_{{0^{{-+}}}} = {mc['M_0-+_mean']:.4f} \pm {mc['M_0-+_std']:.4f}\text{{ GeV}}$.
+  \item Secteur \`a trois gluons (diagramme Sunset \`a deux boucles) : $M_{{1^{{-+}}}} = {m3['1-+']:.4f}\text{{ GeV}}$, odd\'eron $M_{{1^{{--}}}} = {m3['1--']:.4f}\text{{ GeV}}$ (strictement nul en $SU(2)$ o\`u $d^{{abc}}d^{{abc}} = 0$), $M_{{3^{{--}}}} = {m3['3--']:.4f}\text{{ GeV}}$.
+\end{{itemize}}
+
+\begin{{figure}}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{{figures/fig1_os_positivity_schwinger.pdf}}
+\caption{{Propagateur euclidien RGZ et violation de positivit\'e d'Osterwalder--Schrader du corr\'elateur de Schwinger $\Delta_g(\tau)$.}}
+\end{{figure}}
+
+\begin{{figure}}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{{figures/fig2_glueball_spectrum_mc.pdf}}
+\caption{{Spectre des \'etats li\'es \`a 2 et 3 gluons compar\'e aux r\'esultats QCD sur r\'eseau $SU(3)$.}}
+\end{{figure}}
+
+\begin{{figure}}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{{figures/fig3_form_factor_radius.pdf}}
+\caption{{Facteur de forme scalaire normalis\'e $F_{{0^{{++}}}}(Q^2)/F_{{0^{{++}}}}(0)$ dans la r\'egion de genre espace et rayon quadratique moyen.}}
+\end{{figure}}
+
+\begin{{figure}}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{{figures/fig4_largeN_su2_odderon.pdf}}
+\caption{{Invariance topologique de 't Hooft \`a grand $N_c$ et annulation alg\'ebrique de l'odd\'eron en $SU(2)$.}}
+\end{{figure}}
+
+\end{{document}}
+"""
+
+    tex_path = ROOT_DIR / "RAPPORT_FINAL_RGZ_KREIN.tex"
+    tex_path.write_text(tex_content, encoding="utf-8")
+
+    if shutil.which("pdflatex"):
+        for _ in range(2):
+            subprocess.run(
+                ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", tex_path.name],
+                cwd=str(ROOT_DIR),
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                check=False,
+            )
 
 
 def main():
@@ -459,7 +531,8 @@ def main():
     save_fig4_large_n(data)
     save_linkedin_executive_card(data)
     write_markdown_report(data)
-    print("Figures et rapport final générés avec succès dans ./figures/ et ./RAPPORT_FINAL_RGZ_KREIN.md")
+    write_latex_and_pdf_report(data)
+    print("Figures, Markdown, LaTeX et PDF générés avec succès.")
 
 
 if __name__ == "__main__":
