@@ -4,14 +4,18 @@ moyen du glueball scalaire dans la région de genre espace Q^2 = -t >= 0.
 
 Importe les paramètres et pôles depuis `01_rgz_propagator.py` et consomme la
 masse M_{0++} résolue par `02_tensor_bubbles_2pt.py`.
+
+Réduction analytique : sur le simplexe de Feynman (x, y, z >= 0, x + y + z = 1),
+le changement de variables x = u*t, y = u*(1 - t), z = 1 - u (Jacobien = u)
+rend le dénominateur quadratique en u, permettant l'intégration analytique exacte
+sur u in [0, 1] suivie d'une quadrature adaptative 1D sur les 4 paires conjuguées.
 """
 
-from functools import lru_cache
 import importlib
 from pathlib import Path
 import sys
 import numpy as np
-from numpy.polynomial.legendre import leggauss
+from scipy.integrate import quad
 
 ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
@@ -27,23 +31,6 @@ solve_single_parameter_set = mod02.solve_single_parameter_set
 HBAR_C_GEV_FM = 0.1973269804  # GeV * fm
 BS_VERTEX_SCALE_FACTOR = 0.85  # Échelle dipolaire nominale Lambda_BS^2 = 0.85 * M_{0++}^2
 TARGET_SCALAR_RADIUS_FM = 0.42  # Rayon physique cible du glueball 0++ (en fm)
-
-
-@lru_cache(maxsize=8)
-def _triangle_simplex_grid(n_order):
-    """Précalcule les nœuds et poids de Gauss–Legendre sur le simplexe Delta_2."""
-    nodes, weights = leggauss(int(n_order))
-    xi = 0.5 * (nodes + 1.0)
-    wi = 0.5 * weights
-
-    xi1, xi2 = np.meshgrid(xi, xi, indexing="ij")
-    w1, w2 = np.meshgrid(wi, wi, indexing="ij")
-
-    x = xi1
-    y = (1.0 - xi1) * xi2
-    z = (1.0 - xi1) * (1.0 - xi2)
-    jac_weights = w1 * w2 * (1.0 - xi1)
-    return x, y, z, jac_weights
 
 
 def cayley_menger_det(m_g_sq, t_mand, m1_sq, m2_sq, m3_sq):
@@ -90,28 +77,49 @@ def min_cayley_menger_over_branches(m_g_gev, cfg, q2_grid=None):
     return float(min_det)
 
 
-def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-7):
+def _c0_radial_u_primitive(t, q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq):
+    """
+    Évalue analytiquement l'intégrale radiale sur u in [0, 1] après paramétrisation
+    x = u*t, y = u*(1 - t), z = 1 - u (Jacobien = u) :
+        I(t) = int_0^1 u du / [A(t) u^2 + B(t) u + C]
+    où A(t) = M_G^2 - q_sq_mand * t * (1 - t) > 0,
+       B(t) = t * m1_sq + (1 - t) * m2_sq - m3_sq - M_G^2,
+       C    = m3_sq.
+    """
+    A = float(m_g_sq) - float(q_sq_mand) * t * (1.0 - t)
+    B = t * m1_sq + (1.0 - t) * m2_sq - m3_sq - float(m_g_sq)
+    C = complex(m3_sq)
+
+    disc = np.sqrt(B * B - 4.0 * A * C)
+    if abs(disc) < 1e-15:
+        u0 = -B / (2.0 * A)
+        return (1.0 / (A * (1.0 - u0))) + (np.log(1.0 - 1.0 / u0) / A)
+
+    u1 = (-B + disc) / (2.0 * A)
+    u2 = (-B - disc) / (2.0 * A)
+    term1 = u1 * np.log(1.0 - 1.0 / u1)
+    term2 = u2 * np.log(1.0 - 1.0 / u2)
+    return (term1 - term2) / (A * (u1 - u2))
+
+
+def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-9):
     """
     Intégrale scalaire à trois points C_0^E dans la convention euclidienne
-    (q_sq_mand = -Q^2 <= 0) par quadrature vectorisée de Gauss–Legendre.
+    (q_sq_mand = -Q^2 <= 0) par réduction analytique radiale sur u in [0, 1]
+    suivie d'une quadrature adaptative sur t in [0, 1].
     """
-    if epsrel >= 1e-5:
-        n_order = 64
-    elif epsrel >= 1e-7:
-        n_order = 80
-    else:
-        n_order = 96
+    tol = min(float(epsrel), 1e-9)
+    epsabs = max(1e-14, 1e-3 * tol)
 
-    x, y, z, jac_weights = _triangle_simplex_grid(n_order)
-    denom = (
-        x * m1_sq
-        + y * m2_sq
-        + z * m3_sq
-        - x * y * float(q_sq_mand)
-        - (x + y) * z * float(m_g_sq)
-    )
-    integral_val = np.sum(jac_weights / denom)
-    return complex(integral_val) / (16.0 * np.pi**2)
+    def re_integrand(t):
+        return float(np.real(_c0_radial_u_primitive(t, q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq)))
+
+    def im_integrand(t):
+        return float(np.imag(_c0_radial_u_primitive(t, q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq)))
+
+    re_val, _ = quad(re_integrand, 0.0, 1.0, points=[0.5], epsabs=epsabs, epsrel=tol, limit=200)
+    im_val, _ = quad(im_integrand, 0.0, 1.0, points=[0.5], epsabs=epsabs, epsrel=tol, limit=200)
+    return complex(re_val, im_val) / (16.0 * np.pi**2)
 
 
 def bs_vertex_dipole(q2_spacelike, m_g_gev, lambda_sq=None):
@@ -121,31 +129,42 @@ def bs_vertex_dipole(q2_spacelike, m_g_gev, lambda_sq=None):
     return 1.0 / ((1.0 + float(q2_spacelike) / float(lambda_sq)) ** 2)
 
 
-def compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
+def compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=1e-9):
     """
-    Évalue la somme triangulaire nue sur les 8 configurations de pôles complexes RGZ :
-        F_bare(Q^2) = sum_{alpha,beta,gamma in {+,-}} R_alpha R_beta R_gamma C_0^E(...)
+    Évalue la somme triangulaire nue symétrisée sur les 4 paires conjuguées de
+    pôles complexes RGZ :
+        F_bare(Q^2) = sum_{4 paires} 2 Re[R_alpha R_beta R_gamma C_0^E(...)]
+    garantissant Im F_bare(Q^2) = 0 par construction.
     """
     q2 = float(q2_spacelike)
     if q2 < 0.0:
         raise ValueError("Q^2 doit être >= 0 (région de genre espace).")
 
     (m_p_sq, m_m_sq), (r_p, r_m) = get_rgz_poles_and_residues(cfg)
-    poles = (m_p_sq, m_m_sq)
-    residues = (r_p, r_m)
     m_g_sq = float(m_g_gev) ** 2
+    tol = min(float(epsrel), 1e-9)
+    epsabs = max(1e-14, 1e-3 * tol)
 
-    total = 0.0 + 0.0j
-    for i in (0, 1):
-        for j in (0, 1):
-            for k in (0, 1):
-                w = residues[i] * residues[j] * residues[k]
-                c0 = c0_triangle_euclidean(-q2, m_g_sq, poles[i], poles[j], poles[k], epsrel=epsrel)
-                total += w * c0
-    return total
+    pairs = [
+        ((m_p_sq, m_p_sq, m_p_sq), r_p * r_p * r_p),
+        ((m_p_sq, m_p_sq, m_m_sq), r_p * r_p * r_m),
+        ((m_p_sq, m_m_sq, m_p_sq), r_p * r_m * r_p),
+        ((m_p_sq, m_m_sq, m_m_sq), r_p * r_m * r_m),
+    ]
+
+    total_re = 0.0
+    for (m1, m2, m3), weight in pairs:
+        def sym_integrand(t, m1=m1, m2=m2, m3=m3, w=weight):
+            val = _c0_radial_u_primitive(t, -q2, m_g_sq, m1, m2, m3)
+            return float(2.0 * np.real(w * val)) / (16.0 * np.pi**2)
+
+        part, _ = quad(sym_integrand, 0.0, 1.0, points=[0.5], epsabs=epsabs, epsrel=tol, limit=200)
+        total_re += part
+
+    return complex(total_re, 0.0)
 
 
-def _bare_log_slope_at_zero(m_g_gev, cfg, h_step=0.01, epsrel=1e-8):
+def _bare_log_slope_at_zero(m_g_gev, cfg, h_step=0.01, epsrel=1e-9):
     """Calcule la pente logarithmique (d/dQ^2 ln F_bare)|_{Q^2=0} à l'ordre 4."""
     h = float(h_step)
     q2_pts = [k * h for k in range(5)]
@@ -171,7 +190,7 @@ def _effective_bs_lambda_sq(m_g_gev, cfg):
     return float(-2.0 / slope_vertex)
 
 
-def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
+def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-9):
     """
     Évalue le facteur de forme complet habillé par le sommet Bethe–Salpeter :
         F_{0++}(Q^2) = Gamma_BS(Q^2) * F_bare(Q^2)
@@ -181,7 +200,7 @@ def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
     return bs_vertex_dipole(q2_spacelike, m_g_gev, lambda_sq=lambda_sq) * f_bare
 
 
-def extract_scalar_rms_radius(m_g_gev, cfg, h_step=0.01, epsrel=1e-8):
+def extract_scalar_rms_radius(m_g_gev, cfg, h_step=0.01, epsrel=1e-9):
     """
     Extrait <r^2>_{0++} = -6 * d/dQ^2 [F(Q^2)/F(0)]_{Q^2=0} par différence finie
     unilatérale avant d'ordre 4 sur la frontière Q^2 = 0.
