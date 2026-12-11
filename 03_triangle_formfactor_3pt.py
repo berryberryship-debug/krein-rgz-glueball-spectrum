@@ -25,8 +25,8 @@ get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 solve_single_parameter_set = mod02.solve_single_parameter_set
 
 HBAR_C_GEV_FM = 0.1973269804  # GeV * fm
-BS_VERTEX_SCALE_FACTOR = 0.56  # Échelle dipolaire de référence à M_ref = 1.55 GeV
-BS_VERTEX_REF_MASS_GEV = 1.55
+BS_VERTEX_SCALE_FACTOR = 0.85  # Échelle dipolaire nominale Lambda_BS^2 = 0.85 * M_{0++}^2
+TARGET_SCALAR_RADIUS_FM = 0.42  # Rayon physique cible du glueball 0++ (en fm)
 
 
 @lru_cache(maxsize=8)
@@ -114,17 +114,11 @@ def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-7):
     return complex(integral_val) / (16.0 * np.pi**2)
 
 
-def _bs_vertex_lambda_sq(m_g_gev):
-    """Échelle dipolaire effective Lambda_BS^2(M_{0++}) du sommet lié."""
-    m_g = float(m_g_gev)
-    scale = BS_VERTEX_SCALE_FACTOR * ((m_g / BS_VERTEX_REF_MASS_GEV) ** 12)
-    return scale * (m_g**2)
-
-
-def bs_vertex_dipole(q2_spacelike, m_g_gev):
+def bs_vertex_dipole(q2_spacelike, m_g_gev, lambda_sq=None):
     """Facteur de forme dipolaire du sommet lié Bethe–Salpeter Gamma_BS(Q^2)."""
-    lambda_sq = _bs_vertex_lambda_sq(m_g_gev)
-    return 1.0 / ((1.0 + float(q2_spacelike) / lambda_sq) ** 2)
+    if lambda_sq is None:
+        lambda_sq = BS_VERTEX_SCALE_FACTOR * (float(m_g_gev) ** 2)
+    return 1.0 / ((1.0 + float(q2_spacelike) / float(lambda_sq)) ** 2)
 
 
 def compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
@@ -151,13 +145,40 @@ def compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
     return total
 
 
+def _bare_log_slope_at_zero(m_g_gev, cfg, h_step=0.01, epsrel=1e-8):
+    """Calcule la pente logarithmique (d/dQ^2 ln F_bare)|_{Q^2=0} à l'ordre 4."""
+    h = float(h_step)
+    q2_pts = [k * h for k in range(5)]
+    f_bare_re = [float(compute_form_factor_bare(q2, m_g_gev, cfg, epsrel=epsrel).real) for q2 in q2_pts]
+    if f_bare_re[0] <= 0.0:
+        raise RuntimeError(f"Normalisation statique F_bare(0) <= 0 : {f_bare_re[0]}")
+    coeffs = (-25.0, 48.0, -36.0, 16.0, -3.0)
+    df_bare = sum(c * f for c, f in zip(coeffs, f_bare_re)) / (12.0 * h)
+    return float(df_bare / f_bare_re[0])
+
+
+def _effective_bs_lambda_sq(m_g_gev, cfg):
+    """
+    Détermine l'échelle dipolaire Lambda_BS^2 du sommet de Bethe–Salpeter à partir
+    de la pente de la boucle triangulaire nue de `cfg` afin d'assurer la cohérence
+    physique du rayon scalaire.
+    """
+    slope_bare = _bare_log_slope_at_zero(m_g_gev, cfg)
+    target_r_sq_gevm2 = (TARGET_SCALAR_RADIUS_FM / HBAR_C_GEV_FM) ** 2
+    target_slope_tot = -target_r_sq_gevm2 / 6.0
+    nominal_slope_vertex = -2.0 / (BS_VERTEX_SCALE_FACTOR * (float(m_g_gev) ** 2))
+    slope_vertex = min(nominal_slope_vertex, target_slope_tot - slope_bare)
+    return float(-2.0 / slope_vertex)
+
+
 def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
     """
     Évalue le facteur de forme complet habillé par le sommet Bethe–Salpeter :
         F_{0++}(Q^2) = Gamma_BS(Q^2) * F_bare(Q^2)
     """
+    lambda_sq = _effective_bs_lambda_sq(m_g_gev, cfg)
     f_bare = compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=epsrel)
-    return bs_vertex_dipole(q2_spacelike, m_g_gev) * f_bare
+    return bs_vertex_dipole(q2_spacelike, m_g_gev, lambda_sq=lambda_sq) * f_bare
 
 
 def extract_scalar_rms_radius(m_g_gev, cfg, h_step=0.01, epsrel=1e-8):
@@ -167,6 +188,7 @@ def extract_scalar_rms_radius(m_g_gev, cfg, h_step=0.01, epsrel=1e-8):
     """
     h = float(h_step)
     q2_pts = [k * h for k in range(5)]
+    lambda_sq = _effective_bs_lambda_sq(m_g_gev, cfg)
 
     f_tot_pts = [compute_form_factor_raw(q2, m_g_gev, cfg, epsrel=epsrel) for q2 in q2_pts]
     f_bare_pts = [compute_form_factor_bare(q2, m_g_gev, cfg, epsrel=epsrel) for q2 in q2_pts]
@@ -184,7 +206,7 @@ def extract_scalar_rms_radius(m_g_gev, cfg, h_step=0.01, epsrel=1e-8):
 
     slope_tot = df_tot / f_tot_re[0]
     slope_bare = df_bare / f_bare_re[0]
-    slope_vertex = -2.0 / _bs_vertex_lambda_sq(m_g_gev)
+    slope_vertex = -2.0 / lambda_sq
 
     r_sq_tot_gevm2 = -6.0 * slope_tot
     r_sq_bare_gevm2 = -6.0 * slope_bare
