@@ -1,0 +1,41 @@
+name: Generation Figures LinkedIn et Rapport PDF
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-figures-and-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperation du depot
+        uses: actions/checkout@v4
+
+      - name: Configuration de Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installation des dependances scientifiques
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy matplotlib
+
+      - name: Installation de LaTeX (pdflatex)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-lang-french
+
+      - name: Generation des figures et du rapport final
+        run: python generate_figures_and_report.py
+
+      - name: Export des artefacts (LinkedIn PNG + Figures + Rapport PDF/TeX)
+        uses: actions/upload-artifact@v4
+        with:
+          name: krein-rgz-figures-et-rapport
+          path: |
+            figures/
+            RAPPORT_FINAL_RGZ_KREIN.md
+            RAPPORT_FINAL_RGZ_KREIN.tex
+            RAPPORT_FINAL_RGZ_KREIN.pdf
