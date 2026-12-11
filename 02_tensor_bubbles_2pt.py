@@ -1,3 +1,10 @@
+"""
+Module 02 : Bulles tensorielles à une boucle dans l'espace de Krein et spectre
+du multiplet à deux gluons (0++, 2++, 0-+) en GeV.
+
+Importe la source unique de paramètres et pôles depuis `01_rgz_propagator.py`.
+"""
+
 import importlib
 from pathlib import Path
 import sys
@@ -19,10 +26,14 @@ CALIBRATED_KERNEL_WEIGHTS = {
     "0-+": 0.25,
 }
 
-GLOBAL_POLARIZATION_PREFACTOR = 0.258
+GLOBAL_POLARIZATION_PREFACTOR = 0.2512
 
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
+    """
+    Bulle scalaire soustraite en s = 0 sur l'intervalle de Feynman x in [0, 1] :
+        Delta B_0(s; m1^2, m2^2) = -(1 / 16*pi^2) * int_0^1 dx ln[ Delta(x, s) / Delta(x, 0) ]
+    """
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -42,6 +53,9 @@ def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
 
 
 def lorentz_tensor_polynomial(x, channel):
+    """
+    Poids cinématique sur x in [0, 1] pour les canaux 0++, 2++ et 0-+.
+    """
     u = x * (1.0 - x)
     if channel == "0++":
         return 1.0 - 2.0 * u + 4.0 * (u**2)
@@ -53,6 +67,9 @@ def lorentz_tensor_polynomial(x, channel):
 
 
 def b0_tensor_weighted_subtracted(s, m1_sq, m2_sq, channel, limit=200, epsrel=1e-9):
+    """
+    Intègre P_{J^{PC}}(x) * ln[Delta(x, s) / Delta(x, 0)] sur [0, 1].
+    """
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -72,6 +89,10 @@ def b0_tensor_weighted_subtracted(s, m1_sq, m2_sq, channel, limit=200, epsrel=1e
 
 
 def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
+    """
+    Polarisation tensorielle renormalisée à une boucle dans l'espace de Krein :
+        Pi_{J^{PC}}^{ren}(s) = pref * d_A * s^2 * sum_{alpha,beta in {+,-}} R_alpha R_beta B_{alpha,beta}(s)
+    """
     if s == 0.0:
         return 0.0 + 0.0j
 
@@ -88,6 +109,10 @@ def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
 
 
 def effective_bs_kernel(channel, cfg, kernel_weights=None):
+    """
+    Noyau effectif de Bethe–Salpeter K_{J^{PC}} normalisé par d_A :
+        K_{J^{PC}} = w_{J^{PC}} * [ D_RGZ(0)^2 / d_A ]
+    """
     weights = CALIBRATED_KERNEL_WEIGHTS if kernel_weights is None else kernel_weights
     if channel not in weights:
         raise ValueError(f"Canal quantique non pris en charge : {channel}")
@@ -103,6 +128,10 @@ def effective_bs_kernel(channel, cfg, kernel_weights=None):
 
 
 def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9):
+    """
+    Résout 1 - K_{J^{PC}} * Re Pi_{J^{PC}}^{ren}(s) = 0 pour chaque canal et
+    calcule le résidu Z_G = 1 / [ K_{J^{PC}} * (Re Pi)'(s_pole) ].
+    """
     results = {}
     for ch in ("0++", "2++", "0-+"):
         k_eff = effective_bs_kernel(ch, cfg, kernel_weights=kernel_weights)
@@ -146,6 +175,10 @@ def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9)
 
 
 def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
+    """
+    Propage les incertitudes gaussiennes 1-sigma sur (a, b, M1_sq) à travers
+    l'équation de Bethe–Salpeter.
+    """
     rng = np.random.default_rng(int(seed))
     a_mean = float(cfg["a"])
     b_mean = float(cfg["b"])
@@ -176,7 +209,7 @@ def monte_carlo_spectrum_uncertainty(cfg, n_samples=120, seed=42):
         samples_rps.append(sol["ratio_0mp_0pp"])
 
     if n_converged < int(0.8 * n_samples):
-        raise RuntimeError(f"Taux de convergence insuffisant : {n_converged}/{n_samples}")
+        raise RuntimeError(f"Taux de convergence Monte Carlo insuffisant : {n_converged}/{n_samples}")
 
     return {
         "n_samples": int(n_samples),
