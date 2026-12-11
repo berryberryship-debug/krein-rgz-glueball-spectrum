@@ -25,7 +25,7 @@ get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 solve_single_parameter_set = mod02.solve_single_parameter_set
 
 HBAR_C_GEV_FM = 0.1973269804  # GeV * fm
-BS_VERTEX_SCALE_FACTOR = 1.18  # Échelle dipolaire Lambda_BS^2 = 1.18 * M_{0++}^2
+BS_VERTEX_SCALE_FACTOR = 0.75  # Échelle dipolaire Lambda_BS^2 = 0.75 * M_{0++}^2
 
 
 @lru_cache(maxsize=8)
