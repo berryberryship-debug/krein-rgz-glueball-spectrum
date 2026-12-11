@@ -1,4 +1,4 @@
-name: Generation Figures LinkedIn et Rapport PDF
+ name: Generation Figures LinkedIn et Rapport PDF
 
 on:
   push:
@@ -25,10 +25,18 @@ jobs:
       - name: Installation de LaTeX (pdflatex)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-lang-french
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-lang-french
 
       - name: Generation des figures et du rapport final
-        run: python generate_figures_and_report.py
+        run: |
+          python generate_figures_and_report.py
+          ls -la
+          ls -la figures/ 2>/dev/null || true
 
       - name: Export des artefacts (LinkedIn PNG + Figures + Rapport PDF/TeX)
         uses: actions/upload-artifact@v4
