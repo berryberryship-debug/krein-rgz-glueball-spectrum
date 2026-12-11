@@ -1,3 +1,28 @@
+#!/usr/bin/env python3
+"""
+Module 05 : Évolution en grand N_c (limite planaire de 't Hooft), invariants de
+couleur SU(N_c) et audit de convergence des quadratures numériques.
+
+Théorèmes et propriétés vérifiés :
+  T13. Échelle de 't Hooft à grand N_c : en maintenant les paramètres infrarouges
+       RGZ (a, b, M1_sq, Z) fixés à l'échelle O(N_c^0) et en faisant varier le
+       facteur de couleur dans les boucles de glueballs à deux gluons, les masses
+       et les rapports M_{2++}/M_{0++} et M_{0-+}/M_{0++} convergent vers un
+       plateau planaire lorsque N_c croît, tout en coïncidant exactement avec
+       le Module 02 pour N_c = 3.
+  T14. Invariants de couleur SU(N_c) et disparition de l'oddéron en SU(2) :
+       les contractions quadratiques des constantes de structure vérifient
+           f^{abc} f^{abc} = N_c (N_c^2 - 1),
+           d^{abc} d^{abc} = (N_c^2 - 1)(N_c^2 - 4) / N_c.
+       Pour N_c = 2, d^{abc} d^{abc} = 0 identiquement (absence de couplage
+       symétrique totalement antisymétrique en couleur à trois gluons pour le
+       secteur C = -1). Lorsque N_c -> infini, d_{abc}^2 / f_{abc}^2 = 1 - 4/N_c^2 -> 1.
+  T15. Convergence numérique des quadratures : raffinement des grilles d'intégration
+       1D (bulles à 1 boucle, Module 02) et 2D sur le simplexe de Feynman
+       (triangle du facteur de forme, Module 03 ; sunset à 2 boucles, Module 04)
+       avec contrôle explicite de l'erreur relative.
+"""
+
 import importlib
 from pathlib import Path
 import sys
@@ -61,7 +86,7 @@ def verify_thooft_scaling(cfg, n_list=(2, 3, 6, 12)):
 def sun_color_invariants(n_c):
     n_val = int(n_c)
     if n_val < 2:
-        raise ValueError("N_c doit être >= 2.")
+        raise ValueError("N_c doit être un entier >= 2.")
 
     d_a = float(n_val**2 - 1)
     f_sq = float(n_val) * d_a
@@ -97,12 +122,66 @@ def audit_quadrature_convergence(cfg):
 
 
 def run_large_n_and_convergence_audit():
+    print("=" * 78)
+    print("MODULE 05 : LIMITE GRAND N_c (T13-T14) ET CONVERGENCE NUMERIQUE (T15)")
+    print("=" * 78)
+
     configs = load_configs()
     cfg_ref = configs["dudal_2011"]
-    verify_thooft_scaling(cfg_ref, n_list=(2, 3, 6, 12))
+
+    # --- T13 : Échelle de 't Hooft ---
+    n_list = (2, 3, 6, 12)
+    thooft = verify_thooft_scaling(cfg_ref, n_list=n_list)
+    print("\n[T13] Évolution du spectre à 2 gluons en SU(N_c) (paramètres IR fixés) :")
+    for n_c in n_list:
+        row = thooft["by_Nc"][n_c]
+        m = row["masses_GeV"]
+        print(
+            f"  N_c = {n_c:2d} (d_A = {int(row['d_A']):3d}) | "
+            f"M_0++ = {m['0++']:.4f} GeV | M_2++ = {m['2++']:.4f} GeV | "
+            f"M_0-+ = {m['0-+']:.4f} GeV | R_2++/0++ = {row['ratio_2pp_0pp']:.4f} | "
+            f"R_0-+/0++ = {row['ratio_0mp_0pp']:.4f}"
+        )
+
+    print(f"  Écart SU(3) vs Module 02 : {thooft['diff_SU3_vs_mod02_GeV']:.3e} GeV")
+    assert thooft["diff_SU3_vs_mod02_GeV"] < 1e-10, "Incohérence SU(3) entre Module 05 et Module 02"
+
+    # --- T14 : Invariants de couleur et disparition de l'oddéron en SU(2) ---
+    print("\n[T14] Invariants de couleur f^{abc}f^{abc} et d^{abc}d^{abc} en SU(N_c) :")
     for n_c in (2, 3, 6, 100):
-        sun_color_invariants(n_c)
-    audit_quadrature_convergence(cfg_ref)
+        inv = sun_color_invariants(n_c)
+        expected_ratio = 1.0 - 4.0 / (float(n_c) ** 2)
+        assert abs(inv["odderon_to_exotic_ratio"] - expected_ratio) < 1e-14
+        print(
+            f"  N_c = {n_c:3d} | f^2 = {inv['f_abc_sq']:10.2f} | "
+            f"d^2 = {inv['d_abc_sq']:10.2f} | d^2/f^2 = {inv['odderon_to_exotic_ratio']:.6f}"
+        )
+
+    su2_inv = sun_color_invariants(2)
+    assert abs(su2_inv["d_abc_sq"]) < 1e-15, "d^{abc}d^{abc} doit s'annuler exactement en SU(2)"
+
+    # --- T15 : Audit de convergence des quadratures ---
+    conv = audit_quadrature_convergence(cfg_ref)
+    print("\n[T15] Audit de convergence des quadratures (dudal_2011) :")
+    print(f"  Erreur relative 1D (bulle 0++ à s = 3.0 GeV²)      : {conv['rel_err_1d_bubble']:.3e}")
+    print(f"  Erreur relative 2D (triangle Q² = 1.0 GeV²)        : {conv['rel_err_2d_triangle']:.3e}")
+    print(f"  Erreur relative 2D (sunset s = 2.5 GeV²)           : {conv['rel_err_2d_sunset']:.3e}")
+
+    assert conv["rel_err_1d_bubble"] < 1e-6, "Convergence 1D insuffisante"
+    assert conv["rel_err_2d_triangle"] < 1e-5, "Convergence 2D triangle insuffisante"
+    assert conv["rel_err_2d_sunset"] < 1e-5, "Convergence 2D sunset insuffisante"
+
+    print("\n" + "-" * 78)
+    print("VERDICT : Les théorèmes T13, T14 et T15 sont validés. La limite planaire,")
+    print("l'annulation exacte de l'oddéron en SU(2) et la stabilité des quadratures")
+    print("1D/2D sont conformes aux contraintes algébriques et numériques.")
+    print("-" * 78 + "\n")
+
+    return {
+        "T13_thooft": thooft,
+        "T14_su2_d_sq": su2_inv["d_abc_sq"],
+        "T15_convergence": conv,
+    }
 
 
 if __name__ == "__main__":
