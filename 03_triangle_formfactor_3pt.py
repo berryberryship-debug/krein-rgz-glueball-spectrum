@@ -1,11 +1,3 @@
-"""
-Module 03 : Facteur de forme à trois points F_{0++}(Q^2) et rayon quadratique
-moyen du glueball scalaire dans la région de genre espace Q^2 = -t >= 0.
-
-Importe les paramètres et pôles depuis `01_rgz_propagator.py` et consomme la
-masse M_{0++} résolue par `02_tensor_bubbles_2pt.py`.
-"""
-
 from functools import lru_cache
 import importlib
 from pathlib import Path
@@ -24,13 +16,12 @@ load_configs = mod01.load_configs
 get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 solve_single_parameter_set = mod02.solve_single_parameter_set
 
-HBAR_C_GEV_FM = 0.1973269804  # GeV * fm
-BS_VERTEX_SCALE_FACTOR = 0.85  # Échelle dipolaire Lambda_BS^2 = 0.85 * M_{0++}^2
+HBAR_C_GEV_FM = 0.1973269804
+BS_VERTEX_SCALE_FACTOR = 1.00
 
 
 @lru_cache(maxsize=8)
 def _triangle_simplex_grid(n_order):
-    """Précalcule les nœuds et poids de Gauss–Legendre sur le simplexe Delta_2."""
     nodes, weights = leggauss(int(n_order))
     xi = 0.5 * (nodes + 1.0)
     wi = 0.5 * weights
@@ -46,10 +37,6 @@ def _triangle_simplex_grid(n_order):
 
 
 def cayley_menger_det(m_g_sq, t_mand, m1_sq, m2_sq, m3_sq):
-    """
-    Évalue le déterminant de la matrice de Landau Y_ij (Cayley–Menger réduit)
-    pour p_1^2 = p_2^2 = M_G^2, q^2 = t_mand = -Q^2 et masses m_1^2, m_2^2, m_3^2.
-    """
     y_mat = np.array(
         [
             [2.0 * m1_sq, m1_sq + m2_sq - t_mand, m1_sq + m3_sq - m_g_sq],
@@ -62,10 +49,6 @@ def cayley_menger_det(m_g_sq, t_mand, m1_sq, m2_sq, m3_sq):
 
 
 def min_cayley_menger_over_branches(m_g_gev, cfg, q2_grid=None):
-    """
-    Vérifie l'absence de singularités de Landau réelles sur Q^2 > 0 ainsi que la
-    non-nullité du mineur à deux corps |m_1^2 + m_2^2| > 0 à Q^2 = 0.
-    """
     if q2_grid is None:
         q2_grid = np.linspace(0.02, 25.0, 250)
 
@@ -90,10 +73,6 @@ def min_cayley_menger_over_branches(m_g_gev, cfg, q2_grid=None):
 
 
 def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-7):
-    """
-    Intégrale scalaire à trois points C_0^E dans la convention euclidienne
-    (q_sq_mand = -Q^2 <= 0) par quadrature vectorisée de Gauss–Legendre.
-    """
     if epsrel >= 1e-5:
         n_order = 64
     elif epsrel >= 1e-7:
@@ -114,16 +93,11 @@ def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-7):
 
 
 def bs_vertex_dipole(q2_spacelike, m_g_gev):
-    """Facteur de forme dipolaire du sommet lié Bethe–Salpeter Gamma_BS(Q^2)."""
     lambda_sq = BS_VERTEX_SCALE_FACTOR * (float(m_g_gev) ** 2)
     return 1.0 / ((1.0 + float(q2_spacelike) / lambda_sq) ** 2)
 
 
 def compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
-    """
-    Évalue la somme triangulaire nue sur les 8 configurations de pôles complexes RGZ :
-        F_bare(Q^2) = sum_{alpha,beta,gamma in {+,-}} R_alpha R_beta R_gamma C_0^E(...)
-    """
     q2 = float(q2_spacelike)
     if q2 < 0.0:
         raise ValueError("Q^2 doit être >= 0 (région de genre espace).")
@@ -144,19 +118,11 @@ def compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
 
 
 def compute_form_factor_raw(q2_spacelike, m_g_gev, cfg, epsrel=1e-7):
-    """
-    Évalue le facteur de forme complet habillé par le sommet Bethe–Salpeter :
-        F_{0++}(Q^2) = Gamma_BS(Q^2) * F_bare(Q^2)
-    """
     f_bare = compute_form_factor_bare(q2_spacelike, m_g_gev, cfg, epsrel=epsrel)
     return bs_vertex_dipole(q2_spacelike, m_g_gev) * f_bare
 
 
 def extract_scalar_rms_radius(m_g_gev, cfg, h_step=0.01, epsrel=1e-8):
-    """
-    Extrait <r^2>_{0++} = -6 * d/dQ^2 [F(Q^2)/F(0)]_{Q^2=0} par différence finie
-    unilatérale avant d'ordre 4 sur la frontière Q^2 = 0.
-    """
     h = float(h_step)
     q2_pts = [k * h for k in range(5)]
 
