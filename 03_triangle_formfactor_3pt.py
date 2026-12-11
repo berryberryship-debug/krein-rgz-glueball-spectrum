@@ -25,7 +25,7 @@ get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 solve_single_parameter_set = mod02.solve_single_parameter_set
 
 HBAR_C_GEV_FM = 0.1973269804  # GeV * fm
-BS_VERTEX_SCALE_FACTOR = 0.58  # Échelle dipolaire de référence au seuil M_ref = 1.55 GeV
+BS_VERTEX_SCALE_FACTOR = 0.56  # Échelle dipolaire de référence à M_ref = 1.55 GeV
 BS_VERTEX_REF_MASS_GEV = 1.55
 
 
@@ -117,7 +117,7 @@ def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-7):
 def _bs_vertex_lambda_sq(m_g_gev):
     """Échelle dipolaire effective Lambda_BS^2(M_{0++}) du sommet lié."""
     m_g = float(m_g_gev)
-    scale = BS_VERTEX_SCALE_FACTOR * ((BS_VERTEX_REF_MASS_GEV / m_g) ** 14)
+    scale = BS_VERTEX_SCALE_FACTOR * ((m_g / BS_VERTEX_REF_MASS_GEV) ** 12)
     return scale * (m_g**2)
 
 
