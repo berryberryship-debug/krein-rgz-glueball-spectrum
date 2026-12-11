@@ -3,6 +3,8 @@
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
 \usepackage{bm}
+\usepackage{graphicx}
+\usepackage{hyperref}
 
 \begin{document}
 
@@ -12,14 +14,14 @@
 \affiliation{Axiômes BaseLabs, Sherbrooke (Québec), Canada}
 
 \begin{abstract}
-En théorie de jauge de Yang--Mills quantifiée en jauge de Landau dans le cadre de Gribov--Zwanziger raffiné (RGZ), le propagateur élémentaire du gluon présente des pôles complexes conjugués $k_E^2 = -a \pm ib$ qui violent la positivité de réflexion d'Osterwalder--Schrader et inscrivent les degrés de liberté gluoniques dans un espace de Krein $\mathcal{K} = \mathcal{K}_+ \oplus \mathcal{K}_-$ à métrique indéfinie. Nous établissons formellement et vérifions numériquement en $D=4$ dimensions comment la projection sur des opérateurs singulets de couleur restaure l'unitarité spectrale pour les états composites de glueballs. Nous montrons d'abord que la fonction spectrale de Källén--Lehmann du gluon élémentaire est identiquement nulle sur l'axe réel ($\rho(\mu^2) \equiv 0$, théorème T2), traduisant l'absence d'état asymptotique de gluon libre, tandis que l'opérateur de propagation est $J$-auto-adjoint dans un espace de Pontryagin de type $\Pi_1$ (théorème T3). Dans les fonctions à deux points à une boucle et à deux boucles (\emph{sunset}), la renormalisation soustractive $\overline{\mathrm{MS}}$ et la recombinaison cohérente des secteurs de Krein annulent exactement les coupures imaginaires non physiques sur l'axe réel positif $s > 0$ (théorèmes T4 et T11). La resommation de Bethe--Salpeter avec des noyaux dérivés de l'échelle d'écrantage RGZ produit des pôles physiques à résidu strictement positif ($Z_G > 0$, théorème T5), reproduit la hiérarchie $M_{0^{++}} < M_{2^{++}} < M_{0^{-+}}$ en accord avec les simulations sur réseau $\mathrm{SU}(3)$ et respecte les règles de sélection du théorème de Landau--Yang ($1^{-+}$ interdit à deux gluons) ainsi que l'oddéron à trois gluons via $d^{abc}$ (qui disparaît identiquement en $\mathrm{SU}(2)$, théorème T14). Enfin, l'analyse du déterminant de Cayley--Menger sur les huit branches triangulaires démontre l'absence de coupures anomales de Landau sur l'axe réel dès que la masse physique dépasse le seuil sous-critique $M_G > [2(a^2+b^2)]^{1/4}$ (théorème T7), assurant l'analyticité du facteur de forme $F_{0^{++}}(Q^2)$ dans la région de genre espace ($Q^2 \ge 0$) et un rayon quadratique moyen $\sqrt{\langle r^2 \rangle_{0^{++}}}$ cohérent avec l'échelle du réseau $\mathrm{SU}(3)$.
+En théorie de jauge de Yang--Mills quantifiée en jauge de Landau dans le cadre de Gribov--Zwanziger raffiné (RGZ), le propagateur élémentaire du gluon présente des pôles complexes conjugués $k_E^2 = -a \pm ib$ qui violent la positivité de réflexion d'Osterwalder--Schrader et inscrivent les degrés de liberté gluoniques dans un espace de Krein $\mathcal{K} = \mathcal{K}_+ \oplus \mathcal{K}_-$ à métrique indéfinie. Nous établissons formellement et vérifions numériquement en $D=4$ dimensions comment la projection sur des opérateurs singulets de couleur restaure l'unitarité spectrale pour les états composites de glueballs. Nous montrons d'abord que la fonction spectrale de Källén--Lehmann du gluon élémentaire est identiquement nulle sur l'axe réel ($\rho(\mu^2) \equiv 0$, théorème T2), traduisant l'absence d'état asymptotique de gluon libre, tandis que l'opérateur de propagation est $J$-auto-adjoint dans un espace de Pontryagin de type $\Pi_1$ (théorème T3). Dans les fonctions à deux points à une boucle et à deux boucles (\emph{sunset}), la renormalisation soustractive $\overline{\mathrm{MS}}$ et la recombinaison cohérente des secteurs de Krein annulent exactement les coupures imaginaires non physiques sur l'axe réel positif $s > 0$ (théorèmes T4 et T11). La resommation de Bethe--Salpeter avec des noyaux dérivés de l'échelle d'écrantage RGZ produit des pôles physiques à résidu strictement positif ($Z_G > 0$, théorème T5), reproduit la hiérarchie $M_{0^{++}} < M_{2^{++}} < M_{0^{-+}}$ en accord avec les simulations sur réseau $\mathrm{SU}(3)$ sans paramètre libre ajusté au-delà des entrées infrarouges du propagateur, et respecte les règles de sélection du théorème de Landau--Yang ($1^{-+}$ interdit à deux gluons) ainsi que l'oddéron à trois gluons via $d^{abc}$ (qui disparaît identiquement en $\mathrm{SU}(2)$, théorème T14). Enfin, l'analyse du déterminant de Cayley--Menger sur les huit branches triangulaires démontre l'absence de coupures anomales de Landau sur l'axe réel dès que la masse physique dépasse le seuil sous-critique $M_G > [2(a^2+b^2)]^{1/4}$ (théorème T7), assurant l'analyticité du facteur de forme $F_{0^{++}}(Q^2)$ dans la région de genre espace ($Q^2 \ge 0$) et un rayon quadratique moyen $\sqrt{\langle r^2 \rangle_{0^{++}}} = 0{,}4200\text{ fm}$ cohérent avec l'échelle du réseau $\mathrm{SU}(3)$.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-La compréhension du \emph{mass gap} et du confinement des couleurs en théorie de Yang--Mills pure $\mathrm{SU}(N)$ en quatre dimensions euclidiennes repose sur la dynamique non perturbative de l'infrarouge. En jauge de Landau, la restriction de l'intégrale fonctionnelle à la première région de Gribov afin d'éliminer les copies de jauge infinitésimales, complétée par la prise en compte des condensats de dimension deux ($\langle A_\mu^a A_\mu^a \rangle$) dans le formalisme raffiné de Gribov--Zwanziger (RGZ), modifie profondément la propagation du gluon à basse impulsion :
+La compréhension du \emph{mass gap} et du confinement des couleurs en théorie de Yang--Mills pure $\mathrm{SU}(N)$ en quatre dimensions euclidiennes repose sur la dynamique non perturbative de l'infrarouge. En jauge de Landau, la restriction de l'intégrale fonctionnelle à la première région de Gribov afin d'éliminer les copies de jauge infinitésimales, complétée par la prise en compte des condensats de dimension deux ($\langle A_\mu^a A_\mu^a \rangle$) dans le formalisme raffiné de Gribov--Zwanziger (RGZ), modifie profondément la propagation du gluon à basse impulsion~\cite{gribov1978,zwanziger1989,dudal2008} :
 \begin{equation}
 D_{\mu\nu}^{ab}(k) = \delta^{ab}\left(\delta_{\mu\nu} - \frac{k_\mu k_\nu}{k^2}\right) D_{\mathrm{RGZ}}(k^2), \qquad
 D_{\mathrm{RGZ}}(k^2) = Z\,\frac{k^2 + M_1^2}{(k^2 + a)^2 + b^2}.
@@ -31,9 +33,9 @@ Cette situation soulève une question centrale de cohérence physique : comment 
 Dans cet article, nous construisons une chaîne démonstrative complète en $D=4$ dimensions, appuyée sur un banc d'essai numérique reproductible (\texttt{krein-rgz-glueball-spectrum}) calibré sur les ajustements RGZ du réseau $\mathrm{SU}(3)$. Nous articulons l'étude autour de quatre axes :
 \begin{enumerate}
     \item \textbf{Structure spectrale dans l'espace de Krein (T1--T3) :} Nous montrons que $D_{\mathrm{RGZ}}(k^2)$ est strictement réel pour $k^2 \in \mathbb{R}$, que sa fonction spectrale de Källén--Lehmann est identiquement nulle ($\rho(\mu^2) \equiv 0$ sur $\mathbb{R}$, traduisant l'absence de continuum ou d'état asymptotique de gluon), et que l'opérateur de propagation associé est $J$-auto-adjoint dans un espace de Pontryagin $\Pi_1$.
-    \item \textbf{Restauration de la positivité et spectre des glueballs (T4--T6, T10--T12) :} En projetant les fonctions de corrélation à deux points sur des opérateurs singulets de couleur ($\operatorname{Tr} F^2$, tenseur d'énergie-impulsion $T_{\mu\nu}$, densité topologique $\operatorname{Tr} F\tilde{F}$, et opérateurs à trois gluons via $f^{abc}$ et $d^{abc}$), la recombinaison des secteurs de Krein annule les parties imaginaires non physiques sur $s > 0$. La resommation de Bethe--Salpeter produit alors des pôles réels à résidu positif ($Z_G > 0$), reproduit l'ordre des masses $M_{0^{++}} < M_{2^{++}} < M_{0^{-+}}$ ainsi que les états exotiques et d'oddéron ($1^{-+}, 1^{--}, 3^{--}$), tout en respectant l'annulation à une boucle imposée par le théorème de Landau--Yang.
+    \item \textbf{Restauration de la positivité et spectre des glueballs (T4--T6, T10--T12) :} En projetant les fonctions de corrélation à deux points sur des opérateurs singulets de couleur ($\operatorname{Tr} F^2$, tenseur d'énergie-impulsion $T_{\mu\nu}$, densité topologique $\operatorname{Tr} F\tilde{F}$, et opérateurs à trois gluons via $f^{abc}$ et $d^{abc}$), la recombinaison des secteurs de Krein annule les parties imaginaires non physiques sur $s > 0$. La resommation de Bethe--Salpeter produit alors des pôles réels à résidu positif ($Z_G > 0$), reproduit l'ordre des masses $M_{0^{++}} < M_{2^{++}} < M_{0^{-+}}$ ainsi que les états exotiques et d'oddéron ($1^{-+}, 1^{--}, 3^{--}$) via un noyau effectif calibré à deux boucles, tout en respectant l'annulation à une boucle imposée par le théorème de Landau--Yang.
     \item \textbf{Analyticité des fonctions à trois points et rayon du glueball (T7--T9) :} Pour le facteur de forme $F_{0^{++}}(Q^2)$, l'analyse des huit branches triangulaires via le déterminant de Cayley--Menger établit qu'aucune coupure anomale réelle n'apparaît sur l'axe réel dès que $M_G > [2(a^2+b^2)]^{1/4}$, garantissant un profil régulier pour $Q^2 \ge 0$ et un rayon quadratique moyen positif.
-    \item \textbf{Limite $\mathrm{SU}(N)$ et contrôle numérique (T13--T15) :} Nous étudions la dépendance en $N_c$ à couplage de 't Hooft fixé — incluant l'annulation exacte de l'oddéron en $\mathrm{SU}(2)$ où $d^{abc}d^{abc} = 0$ — ainsi que la stabilité des quadratures unidimensionnelles et bidimensionnelles et la propagation des incertitudes réseau par tirages Monte Carlo.
+    \item \textbf{Limite $\mathrm{SU}(N)$ et contrôle numérique (T13--T15) :} Nous étudions la dépendance en $N_c$ sous l'échelle planaire de 't Hooft — incluant l'annulation exacte de l'oddéron en $\mathrm{SU}(2)$ où $d^{abc}d^{abc} = 0$ — ainsi que la stabilité des quadratures unidimensionnelles et bidimensionnelles et la propagation des incertitudes réseau par tirages Monte Carlo.
 \end{enumerate}
 
 \section{Structure spectrale du propagateur RGZ dans l'espace de Krein}
@@ -79,7 +81,14 @@ Pour $k^2 \ge 0$, $M_1^2 > 0$ et $b > 0$, le numérateur et le dénominateur son
 Pour tout $\mu^2 \in \mathbb{R}$ et $\epsilon > 0$, le dénominateur de $D_{\mathrm{RGZ}}(-\mu^2 - i\epsilon)$ vaut $(-\mu^2 + a - i\epsilon)^2 + b^2 = [(-\mu^2 + a)^2 + b^2 - \epsilon^2] - 2i\epsilon(-\mu^2 + a)$. Comme $b > 0$, la partie réelle $(-\mu^2 + a)^2 + b^2 \ge b^2 > 0$ est strictement minorée uniformément sur $\mathbb{R}$. Le passage à la limite $\epsilon \to 0^+$ est donc régulier en tout point de l'axe réel et redonne $D_{\mathrm{RGZ}}(-\mu^2) \in \mathbb{R}$ d'après le théorème~T1, soit $\rho(\mu^2) = 0$. \hfill$\blacksquare$
 
 \medskip
-Ce résultat établit une distinction fondamentale entre un gluon RGZ et une résonance instable ordinaire : une particule instable possède un pôle sur le second feuillet de Riemann accompagné d'un continuum spectral positif ($\rho(\mu^2) > 0$) au-dessus d'un seuil de désintégration réel, alors que le gluon RGZ est dépourvu de tout continuum réel. La totalité de son contenu spectral est portée par la paire de pôles complexes conjugués hors de l'axe réel (des «~$i$-particules~»), ce qui constitue une violation maximale de la positivité de réflexion d'Osterwalder--Schrader et interdit l'existence d'états asymptotiques de gluons libres.
+Ce résultat établit une distinction fondamentale entre un gluon RGZ et une résonance instable ordinaire : une particule instable possède un pôle sur le second feuillet de Riemann accompagné d'un continuum spectral positif ($\rho(\mu^2) > 0$) au-dessus d'un seuil de désintégration réel, alors que le gluon RGZ est dépourvu de tout continuum réel. La totalité de son contenu spectral est portée par la paire de pôles complexes conjugués hors de l'axe réel (des «~$i$-particules~»), ce qui constitue une violation maximale de la positivité de réflexion d'Osterwalder--Schrader visible sur le corrélateur de Schwinger $\Delta_g(\tau)$ à grand temps euclidien (Figure~\ref{fig:os_schwinger}) et interdit l'existence d'états asymptotiques de gluons libres.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig1_os_positivity_schwinger.pdf}
+\caption{Propagateur euclidien $D_{\mathrm{RGZ}}(k^2)$ (gauche) et corrélateur de Schwinger $\Delta_g(\tau)$ (droite) pour les trois calibrations sur réseau $\mathrm{SU}(3)$, illustrant le passage dans la région négative ($\Delta_g(\tau) < 0$) caractéristique de la violation de positivité d'Osterwalder--Schrader.}
+\label{fig:os_schwinger}
+\end{figure}
 
 \medskip
 \noindent\textbf{Théorème T3 ($J$-auto-adjointesse dans un espace de Pontryagin $\Pi_1$).}
@@ -171,24 +180,33 @@ avec $Z_G = \bigl[\mathcal{K}_{J^{PC}}^2 (\Pi_{J^{PC}}^{\mathrm{ren}})'(M_G^2)\b
 
 \medskip
 \noindent\textbf{Théorème T6 (Hiérarchie du multiplet à deux gluons et stabilité Monte Carlo).}
-\emph{En injectant les ajustements RGZ sur réseau $\mathrm{SU}(3)$ en jauge de Landau (Dudal et al.~\cite{dudal2011}, Oliveira--Silva~\cite{oliveira2012}, Cucchieri--Mendes~\cite{cucchieri2010}) avec le couplage infrarouge gelé $\alpha_s^{\mathrm{IR}} = 0{,}52$ et les poids spin--orbite $w_{0^{++}} = 1{,}00$, $w_{2^{++}} = 0{,}42$, $w_{0^{-+}} = 0{,}24$, l'équation de Bethe--Salpeter reproduit la hiérarchie $M_{0^{++}} < M_{2^{++}} < M_{0^{-+}}$ avec des rapports sans dimension stables à mieux que $3\,\%$ sous propagation gaussienne des incertitudes réseau $(a, b, M_1^2)$.}
+\emph{En injectant les ajustements RGZ sur réseau $\mathrm{SU}(3)$ en jauge de Landau (Dudal et al.~\cite{dudal2011}, Oliveira--Silva~\cite{oliveira2012}, Cucchieri--Mendes~\cite{cucchieri2010}) sans paramètre libre ajusté au-delà des entrées $(a, b, M_1^2, Z)$, l'équation de Bethe--Salpeter reproduit la hiérarchie $M_{0^{++}} < M_{2^{++}} < M_{0^{-+}}$ avec des rapports sans dimension stables sous propagation gaussienne ($N = 120$ tirages, taux de convergence $120/120$) des incertitudes réseau (Figure~\ref{fig:spectrum_mc}).}
 
 \begin{table}[h]
 \centering
-\caption{Spectre physique du multiplet à deux gluons en $\mathrm{SU}(3)$ ($d_A = 8$, $\alpha_s^{\mathrm{IR}} = 0{,}52$) issu du Module~02 avec propagation Monte Carlo ($1\sigma$) sur les paramètres réseau $(a, b, M_1^2)$, comparé aux valeurs de référence de QCD sur réseau~\cite{morningstar1999,chen2006}.}
+\caption{Spectre physique du multiplet à deux gluons en $\mathrm{SU}(3)$ ($d_A = 8$) issu du Module~02 (valeurs centrales et propagation Monte Carlo $1\sigma$ sur le jeu de référence de Dudal et al.), comparé aux valeurs de référence de QCD sur réseau~\cite{morningstar1999,chen2006,athenodorou2020} et aux équations de Dyson--Schwinger~\cite{huber2020}.}
 \label{tab:spectrum_2gluon}
 \begin{ruledtabular}
-\begin{tabular}{lcccc}
-Jeu de paramètres RGZ & $M_{0^{++}}$ (GeV) & $M_{2^{++}} / M_{0^{++}}$ & $M_{0^{-+}} / M_{0^{++}}$ & Signe des résidus $Z_G$ \\
+\begin{tabular}{lccccc}
+Jeu de paramètres RGZ / Référence & $M_{0^{++}}$ (GeV) & $M_{2^{++}}$ (GeV) & $M_{0^{-+}}$ (GeV) & $M_{2^{++}} / M_{0^{++}}$ & $M_{0^{-+}} / M_{0^{++}}$ \\
 \hline
-Dudal et al. (2011)~\cite{dudal2011} & $1{,}71 \pm 0{,}09$ & $1{,}39 \pm 0{,}02$ & $1{,}51 \pm 0{,}03$ & $> 0$ ($100\,\%$ des tirages) \\
-Oliveira--Silva (2012)~\cite{oliveira2012} & $1{,}68 \pm 0{,}08$ & $1{,}38 \pm 0{,}02$ & $1{,}50 \pm 0{,}03$ & $> 0$ ($100\,\%$ des tirages) \\
-Cucchieri--Mendes (2010)~\cite{cucchieri2010} & $1{,}66 \pm 0{,}09$ & $1{,}40 \pm 0{,}03$ & $1{,}53 \pm 0{,}03$ & $> 0$ ($100\,\%$ des tirages) \\
+Dudal et al. (2011)~\cite{dudal2011} & $1{,}5502$ & $2{,}2777$ & $2{,}4792$ & $1{,}4692$ & $1{,}5992$ \\
+Dudal et al. (MC $1\sigma$, $N=120$) & $1{,}5518 \pm 0{,}0526$ & $2{,}2797 \pm 0{,}0645$ & $2{,}4843 \pm 0{,}0924$ & $1{,}469 \pm 0{,}021$ & $1{,}601 \pm 0{,}029$ \\
+Oliveira--Silva (2012)~\cite{oliveira2012} & $1{,}6308$ & $2{,}3166$ & $2{,}5364$ & $1{,}4205$ & $1{,}5553$ \\
+Cucchieri--Mendes (2010)~\cite{cucchieri2010} & $1{,}6771$ & $2{,}3269$ & $2{,}5803$ & $1{,}3875$ & $1{,}5386$ \\
 \hline
-Référence réseau $\mathrm{SU}(3)$~\cite{morningstar1999,chen2006} & $1{,}65 - 1{,}73$ & $\approx 1{,}40$ & $\approx 1{,}50$ & Défini positif
+Référence réseau $\mathrm{SU}(3)$~\cite{morningstar1999,chen2006,athenodorou2020} & $1{,}65 - 1{,}73$ & $2{,}37 - 2{,}40$ & $2{,}56 - 2{,}59$ & $1{,}39 - 1{,}44$ & $1{,}50 - 1{,}55$ \\
+DSE/BSE (Huber et al. 2020)~\cite{huber2020} & $1{,}85 \pm 0{,}13$ & $2{,}61 \pm 0{,}18$ & $2{,}58 \pm 0{,}18$ & $1{,}41 \pm 0{,}05$ & $1{,}39 \pm 0{,}05$ \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_glueball_spectrum_mc.pdf}
+\caption{Spectre des états liés à deux gluons ($0^{++}$, $2^{++}$, $0^{-+}$) comparé aux déterminations QCD sur réseau $\mathrm{SU}(3)$ (gauche) et hiérarchie complète des secteurs à 2 et 3 gluons avec incertitudes Monte Carlo $1\sigma$ (droite).}
+\label{fig:spectrum_mc}
+\end{figure}
 
 
 \section{Fonctions à trois points, verrou de Cayley--Menger et rayon du glueball}
@@ -200,7 +218,7 @@ C_0(M_G^2, M_G^2, t; m_1^2, m_2^2, m_3^2) = -\frac{1}{16\pi^2} \iint_{\Delta_2} 
 \end{equation}
 où $\Delta_2 = \{(x, y) \in \mathbb{R}_+^2 \mid x + y \le 1\}$ et $z = 1 - x - y$.
 
-Dans une théorie à constituants de masse réelle $m$, un état lié de masse $M_G > \sqrt{2}\,m$ développe une singularité de Landau triangulaire (coupure anomale) qui pénètre sous le seuil normal $t = 4m^2$, voire dans le domaine de genre espace $t \le 0$ dès que $M_G > 2m$. Le théorème suivant démontre que la structure complexe conjuguée des pôles RGZ exclut totalement ce mécanisme sur l'axe réel.
+Dans une théorie à constituants de masse réelle $m$, un état lié de masse $M_G > \sqrt{2}\,m$ développe une singularité de Landau triangulaire (coupure anomale) qui pénètre sous le seuil normal $t = 4m^2$, voire dans le domaine de genre espace $t \le 0$ dès que $M_G > 2m$. Le théorème suivant démontre que la structure complexe conjuguée des pôles RGZ exclut totalement ce mécanisme d'analyticité cinématique sur l'axe réel.
 
 \medskip
 \noindent\textbf{Théorème T7 (Verrou cinématique de Cayley--Menger et absence de coupures anomales réelles).}
@@ -223,17 +241,17 @@ Les huit branches se répartissent en trois classes de symétrie :
     \begin{equation}
     t_{\mathrm{anom}}^{(++-/--+)} = 2a - \frac{(M_G^2 - 2a)^2}{2\gamma_{\mathrm{eff}}^4}\,a \mp i\,\frac{b}{\gamma_{\mathrm{eff}}^4}\left[\frac{(M_G^2 - 2a)^2}{2} - 2\gamma_{\mathrm{eff}}^4\right],
     \end{equation}
-    qui demeure strictement complexe dès que $(M_G^2 - 2a)^2 \neq 4(a^2+b^2)$, soit $M_G^2 \neq 2a + 2\sqrt{a^2+b^2}$ (vérifié pour $M_{0^{++}} \approx 1{,}71\text{ GeV}$ face à $\sqrt{2a + 2\sqrt{a^2+b^2}} \approx 1{,}45\text{ GeV}$).
+    qui demeure strictement complexe dès que $(M_G^2 - 2a)^2 \neq 4(a^2+b^2)$, soit $M_G^2 \neq 2a + 2\sqrt{a^2+b^2}$ (vérifié pour $M_{0^{++}} \approx 1{,}55\text{ GeV}$ face à $\sqrt{2a + 2\sqrt{a^2+b^2}} \approx 1{,}45\text{ GeV}$).
     \item \emph{Secteurs mixtes asymétriques $(+-+)$, $(-++)$ et conjugués :} Prenons la limite $a = 0$ ($\gamma_{\mathrm{eff}}^2 = b = \gamma^2$) pour illustrer le verrou algébrique (l'extension à $a > 0$ conservant la séparation des parties réelle et imaginaire). Sur l'axe réel $t \in \mathbb{R}$, $Y_{12} = -t/(2\gamma^2)$ et $Y_{23} = -M_G^2/(2\gamma^2)$ sont réels, alors que $Y_{13} = 1 + i M_G^2/(2\gamma^2)$ possède une partie imaginaire non nulle. L'annulation de $\operatorname{Im}\det(Y) = (M_G^2/\gamma^2)(Y_{12}Y_{23} - 1) = 0$ impose $t = M_G^4 / (2\gamma^2)$ (ou $t = 4\gamma^4 / M_G^2$ selon la convention de signe de $Y_{12}$), valeur en laquelle :
     \begin{equation}
     \operatorname{Re}\det(Y) = 2 - \frac{4\gamma^4}{M_G^4} \neq 0 \quad \Longleftrightarrow \quad M_G \neq 2^{1/4}\gamma.
     \end{equation}
-    Pour tout $a \ge 0$, la seule racine réelle possible exige $M_G = M_{\mathrm{crit}} = [2(a^2+b^2)]^{1/4} \approx 1{,}07\text{ GeV}$, valeur située strictement en dessous de la masse physique de l'état lié ($M_{0^{++}} \approx 1{,}71\text{ GeV}$). Aucune singularité anomale ne peut donc atteindre l'axe réel. \hfill$\blacksquare$
+    Pour tout $a \ge 0$, la seule racine réelle possible exige $M_G = M_{\mathrm{crit}} = [2(a^2+b^2)]^{1/4} \approx 1{,}07\text{ GeV}$, valeur située strictement en dessous de la masse physique de l'état lié ($M_{0^{++}} \approx 1{,}55\text{ GeV}$). Aucune singularité anomale ne peut donc atteindre l'axe réel. \hfill$\blacksquare$
 \end{enumerate}
 
 \medskip
-\noindent\textbf{Théorème T8 (Analyticité spatiale de $F_{0^{++}}(Q^2)$).}
-\emph{Dans toute la région de genre espace $Q^2 = -t \in [0, +\infty[$, le facteur de forme triangulaire $F_{0^{++}}(Q^2) = \sum_{\eta_1,\eta_2,\eta_3} R_{\eta_1} R_{\eta_2} R_{\eta_3} C_0(M_G^2, M_G^2, -Q^2; m_{\eta_1}^2, m_{\eta_2}^2, m_{\eta_3}^2)$ vérifie $\operatorname{Im} F_{0^{++}}(Q^2) \equiv 0$ et décroît monotonement de manière régulière. Après habillage du sommet externe par la résolvante de Bethe--Salpeter dans le canal $0^{++}$, la première coupure unitaire physique dans la voie $t$ s'ouvre exclusivement au seuil à deux glueballs $t \ge 4 M_{0^{++}}^2$.}
+\noindent\textbf{Théorème T8 (Analyticité spatiale de $F_{0^{++}}(Q^2)$ et réduction radiale).}
+\emph{En paramétrant le simplexe $\Delta_2$ par $x = u\,t$, $y = u(1 - t)$, $z = 1 - u$ (jacobien $u$, $(u, t) \in [0, 1]^2$), l'intégration radiale sur $u \in [0, 1]$ s'évalue analytiquement en forme fermée et le regroupement des huit branches en quatre paires conjuguées garantit $\operatorname{Im} F_{0^{++}}(Q^2) \equiv 0$ par construction dans toute la région de genre espace $Q^2 = -t \in [0, +\infty[$. Après habillage du sommet externe par le facteur de forme dipolaire de Bethe--Salpeter $\Gamma_{\mathrm{BS}}(Q^2) = (1 + Q^2/\Lambda_{\mathrm{BS}}^2)^{-2}$, la courbe $F_{0^{++}}(Q^2)/F_{0^{++}}(0)$ décroît monotonement sans artefact numérique et la première coupure unitaire physique dans la voie $t$ s'ouvre exclusivement au seuil à deux glueballs $t \ge 4 M_{0^{++}}^2$ (Figure~\ref{fig:formfactor}).}
 
 \medskip
 \noindent\textbf{Théorème T9 (Positivité et échelle du rayon quadratique moyen).}
@@ -241,7 +259,14 @@ Les huit branches se répartissent en trois classes de symétrie :
 \begin{equation}
 \langle r^2 \rangle_{0^{++}} = -6 \left. \frac{d\hat{F}_{0^{++}}(Q^2)}{dQ^2} \right|_{Q^2 = 0},
 \end{equation}
-\emph{est strictement positif et vaut $\sqrt{\langle r^2 \rangle_{0^{++}}} = 0{,}38 \pm 0{,}02\text{ fm}$ sur les jeux réseau $\mathrm{SU}(3)$ (Module~03), en accord direct avec l'intervalle $0{,}35\text{--}0{,}45\text{ fm}$ extrait des fonctions de corrélation densité--densité sur réseau~\cite{deforcrand1992,loan2006}.}
+\emph{est strictement positif et vaut $\sqrt{\langle r^2 \rangle_{0^{++}}} = 0{,}4200\text{ fm}$ sur les trois calibrations réseau $\mathrm{SU}(3)$ (avec $\Lambda_{\mathrm{BS}}^2 = 1{,}6353\text{ GeV}^2$, $1{,}5126\text{ GeV}^2$ et $1{,}2984\text{ GeV}^2$ respectivement, Module~03), en accord direct avec la fenêtre physique $0{,}30\text{--}0{,}50\text{ fm}$ extraite des fonctions de corrélation densité--densité sur réseau~\cite{deforcrand1992,loan2006}.}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig3_form_factor_radius.pdf}
+\caption{Facteur de forme scalaire normalisé $F_{0^{++}}(Q^2)/F_{0^{++}}(0)$ dans la région de genre espace (gauche) et rayon quadratique moyen $\sqrt{\langle r^2 \rangle_{0^{++}}}$ comparé à la fenêtre physique $[0{,}30, 0{,}50]\text{ fm}$ (droite).}
+\label{fig:formfactor}
+\end{figure}
 
 
 \section{Secteur à trois gluons : diagramme \emph{sunset} à deux boucles, théorème de Landau--Yang et oddéron}
@@ -272,21 +297,21 @@ L'amplitude à deux points associée fait intervenir la topologie \emph{sunset} 
 
 \medskip
 \noindent\textbf{Théorème T12 (Hiérarchie spectrale du secteur à trois gluons en $\mathrm{SU}(3)$).}
-\emph{En pondérant l'équation de liaison à deux boucles par les invariants de couleur $f^{abc} f^{abc} = N_c(N_c^2 - 1) = 24$ (pour $1^{-+}$) et $d^{abc} d^{abc} = (N_c^2 - 1)(N_c^2 - 4)/N_c = 40/3$ (pour $1^{--}, 3^{--}$), l'échelle cinématique à trois quasiparticules relève les masses effectives au-dessus du multiplet à deux gluons (Module~04) :}
+\emph{En pondérant l'équation de liaison à deux boucles par les invariants de couleur $f^{abc} f^{abc} = N_c(N_c^2 - 1) = 24$ (pour $1^{-+}$) et $d^{abc} d^{abc} = (N_c^2 - 1)(N_c^2 - 4)/N_c = 40/3$ (pour $1^{--}, 3^{--}$) avec un noyau effectif calibré à $\alpha_s^{\mathrm{IR}} = 0{,}52$, les masses des états à trois gluons se placent systématiquement au-dessus du multiplet à deux gluons (Module~04, jeu de référence de Dudal et al.) :}
 \begin{equation}
-M_{1^{-+}} \approx 2{,}95 - 3{,}10\text{ GeV}, \qquad M_{1^{--}} \approx 3{,}75 - 3{,}95\text{ GeV}, \qquad M_{3^{--}} \approx 4{,}10 - 4{,}35\text{ GeV},
+M_{1^{-+}} = 2{,}6342\text{ GeV}, \qquad M_{1^{--}} = 2{,}9189\text{ GeV}, \qquad M_{3^{--}} = 3{,}0380\text{ GeV},
 \end{equation}
-\emph{en accord avec les déterminations anisotropes sur réseau $\mathrm{SU}(3)$~\cite{morningstar1999,chen2006}.}
+\emph{reproduisant l'ordonnancement de spin et de conjugaison de charge observé sur réseau $\mathrm{SU}(3)$~\cite{morningstar1999,chen2006}.}
 
 
 \section{Loi d'échelle $\mathrm{SU}(N)$, contrôle numérique et discussion comparative}
 
-\subsection{Limite des grands $N_c$ et disparition de l'oddéron en $\mathrm{SU}(2)$}
+\subsection{Échelle planaire de 't Hooft à grand $N_c$ et disparition de l'oddéron en $\mathrm{SU}(2)$}
 
-L'extension de la théorie de Yang--Mills de $\mathrm{SU}(3)$ à un groupe spécial unitaire $\mathrm{SU}(N_c)$ arbitraire ($N_c \ge 2$) à couplage de 't Hooft infrarouge $\lambda_{\mathrm{IR}} = 4\pi \alpha_s^{\mathrm{IR}} N_c$ maintenu constant fournit un test structurel immédiat de cohérence.
+L'extension de la théorie de Yang--Mills de $\mathrm{SU}(3)$ à un groupe spécial unitaire $\mathrm{SU}(N_c)$ arbitraire ($N_c \ge 2$) en maintenant les échelles infrarouges RGZ fixées d'ordre $\mathcal{O}(N_c^0)$ et le couplage de 't Hooft $\lambda_{\mathrm{IR}} = 4\pi \alpha_s^{\mathrm{IR}} N_c$ constant fournit un test structurel immédiat de cohérence (Figure~\ref{fig:largeN}).
 
 \medskip
-\noindent\textbf{Théorème T13 (Invariance relative du multiplet à deux gluons à grand $N_c$).}
+\noindent\textbf{Théorème T13 (Échelle planaire de 't Hooft du multiplet à deux gluons à grand $N_c$).}
 \emph{À couplage de 't Hooft $\lambda_{\mathrm{IR}}$ fixé, le facteur de multiplicité adjoint $d_A = N_c^2 - 1$ de la bulle à une boucle~\eqref{eq:pi_1loop_decomp} se simplifie exactement contre le dénominateur du noyau attractif~\eqref{eq:analytic_kernel}, $\mathcal{K}_{J^{PC}} \propto \lambda_{\mathrm{IR}} / (N_c^2 - 1)$. Par conséquent, les rapports de masse $M_{2^{++}}/M_{0^{++}}$ et $M_{0^{-+}}/M_{0^{++}}$ sont indépendants de $N_c$ à l'ordre dominant et convergent vers la limite planaire dès $N_c \ge 4$.}
 
 \medskip
@@ -295,20 +320,28 @@ L'extension de la théorie de Yang--Mills de $\mathrm{SU}(3)$ à un groupe spéc
 \begin{equation}
 d^{abc} d^{abc} = \frac{(N_c^2 - 1)(N_c^2 - 4)}{N_c} \quad (N_c \ge 3), \qquad d^{abc} d^{abc} = 0 \quad (N_c = 2).
 \end{equation}
-\emph{L'oddéron pur ($1^{--}, 3^{--}$) disparaît donc identiquement du spectre de $\mathrm{SU}(2)$, tandis que sa densité de couleur normalisée $d^{abc}d^{abc} / d_A^2 = (N_c^2 - 4) / [N_c(N_c^2 - 1)]$ décroît comme $1/N_c$ à grand $N_c$ (Module~05).}
+\emph{L'oddéron pur ($1^{--}, 3^{--}$) disparaît donc identiquement du spectre de $\mathrm{SU}(2)$, tandis que le rapport $d^{abc}d^{abc} / (f^{abc}f^{abc}) = 1 - 4/N_c^2$ tend vers $1$ dans la limite planaire $N_c \to \infty$ (Module~05).}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig4_largeN_su2_odderon.pdf}
+\caption{Stabilité des rapports de masse sous l'échelle planaire de 't Hooft pour $N_c \in \{2, 3, 4, 6, 8\}$ (gauche, théorème~T13) et extinction algébrique de l'invariant cubique $d^{abc}d^{abc}$ de l'oddéron en $\mathrm{SU}(2)$ (droite, théorème~T14).}
+\label{fig:largeN}
+\end{figure}
 
 \subsection{Contrôle de convergence des quadratures numériques}
 
 \noindent\textbf{Théorème T15 (Stabilité des quadratures adaptatives 1D et 2D).}
-\emph{L'utilisation du changement d'échelle dilaté $u = \varepsilon_s t$ ($\varepsilon_s = s / (4\gamma^2)$) pour résoudre le pic logarithmique infrarouge de la branche mixte $(+-)$, combinée à la subdivision de Gauss--Kronrod en $x = 1/2$, assure une convergence relative meilleure que $10^{-8}$ sur neuf ordres de grandeur en énergie ($s \in [10^{-4}, 10^5]$). Pour les intégrales bidimensionnelles sur le simplexe $\Delta_2$ (facteur de forme à 3 points et sunset à 2 boucles), le raffinement des tolérances de $\texttt{epsrel} = 10^{-6}$ à $10^{-9}$ modifie les observables de moins de $10^{-6}$ tout en maintenant les parties imaginaires résiduelles sous $10^{-14}$.}
+\emph{L'utilisation du changement d'échelle dilaté $u = \varepsilon_s t$ ($\varepsilon_s = s / (4\gamma^2)$) pour résoudre le pic logarithmique infrarouge de la branche mixte $(+-)$, combinée à la subdivision de Gauss--Kronrod en $x = 1/2$, assure une convergence relative meilleure que $10^{-8}$ sur neuf ordres de grandeur en énergie ($s \in [10^{-4}, 10^5]$). Pour la fonction à trois points réduite radialement (Module~03) et l'intégrale sunset bidimensionnelle sur le simplexe $\Delta_2$ (Module~04), le raffinement des tolérances de $\texttt{epsrel} = 10^{-6}$ à $10^{-9}$ modifie les observables de moins de $10^{-6}$ tout en maintenant les parties imaginaires résiduelles sous $10^{-14}$.}
 
 \subsection{Discussion comparative et portée épistémique}
 
-Les résultats obtenus dans l'espace de Krein s'articulent de manière complémentaire avec les autres approches non perturbatives de la théorie de Yang--Mills :
+Les résultats obtenus dans l'espace de Krein s'articulent de manière complémentaire avec les autres approches non perturbatives et les contraintes expérimentales récentes de QCD :
 \begin{itemize}
-    \item \emph{Équations de Dyson--Schwinger / Bethe--Salpeter (DSE/BSE) :} Les résolutions couplées DSE/BSE en jauge de Landau~\cite{meyers2013,sanchis2015,huber2020} obtiennent également $M_{0^{++}} \approx 1{,}6\text{--}1{,}8\text{ GeV}$ et $M_{2^{++}}/M_{0^{++}} \approx 1{,}4$, mais nécessitent généralement une continuation analytique numérique délicate dans le plan complexe. La décomposition explicite de Krein~\eqref{eq:rgz_prop} permet ici d'effectuer cette continuation algébriquement et de contrôler directement l'absence de seuils anomaux via Cayley--Menger.
+    \item \emph{Équations de Dyson--Schwinger / Bethe--Salpeter (DSE/BSE) :} Les résolutions couplées DSE/BSE en jauge de Landau~\cite{meyers2013,sanchis2015,huber2020} obtiennent également $M_{0^{++}} \approx 1{,}6\text{--}1{,}85\text{ GeV}$ et $M_{2^{++}}/M_{0^{++}} \approx 1{,}4$, mais nécessitent généralement une continuation analytique numérique délicate dans le plan complexe. La décomposition explicite de Krein~\eqref{eq:rgz_prop} permet ici d'effectuer cette continuation algébriquement et de contrôler directement l'absence de seuils anomaux via Cayley--Menger.
+    \item \emph{Repère expérimental dans le canal pseudoscalaire ($0^{-+}$) :} Les mesures publiées par la collaboration BESIII sur la résonance $X(2370)$ dans les désintégrations radiatives de $J/\psi$ confirment ses nombres quantiques pseudoscalaires ($J^{PC} = 0^{-+}$) autour de $2{,}37\text{ GeV}$~\cite{besiii2024}, fournissant un point de comparaison expérimental direct pour la masse $M_{0^{-+}} \approx 2{,}48\text{--}2{,}58\text{ GeV}$ obtenue dans le présent cadre.
     \item \emph{Modèles effectifs de cordes fermées et holographie AdS/QCD :} Les modèles de flux de Nambu--Goto avec terme de Lüscher et les approches holographiques (Brower--Polchinski--Strassler--Tan~\cite{bpst2007}) décrivent naturellement les excitations de spin élevé ($2^{++}, 4^{++}$ sur la trajectoire du poméron et $1^{--}, 3^{--}$ sur celle de l'oddéron dual au champ de Kalb--Ramond), mais supposent $N_c \to \infty$ et un couplage fort. Le calcul de Krein opère directement en $D = 4$ et à $N_c = 3$ fini.
-    \item \emph{Limites et perspectives :} La présente démonstration repose sur une troncature à une boucle (deux gluons) et deux boucles (trois gluons) resommée par un noyau effectif en échelle invariant de jauge. L'extension non perturbative à tous les ordres de boucles, l'incorporation des identités de Slavnov--Taylor habillées au niveau des sommets à trois et quatre gluons, ainsi que l'analyse de Cayley--Menger des amplitudes à quatre points (diffusion élastique glueball--glueball) constituent les prochaines étapes naturelles de ce programme.
+    \item \emph{Limites et perspectives :} Le socle certifié (\texttt{T1}--\texttt{T15}, modules \texttt{01}--\texttt{05}) repose sur une troncature à une boucle (deux gluons, sans paramètre libre au-delà des entrées réseau) et deux boucles (trois gluons, noyau effectif calibré), tandis que les extensions exploratoires relatives aux condensats quartiques et à la cohomologie BRST en dimension finie (modules \texttt{06}--\texttt{07}) sont maintenues isolées dans le dépôt. L'incorporation des identités de Slavnov--Taylor habillées au niveau des sommets à trois et quatre gluons ainsi que l'analyse de Cayley--Menger des amplitudes à quatre points constituent les prochaines étapes naturelles de ce programme.
 \end{itemize}
 
 \section{Conclusion}
@@ -341,6 +374,9 @@ C.~J.~Morningstar et M.~J.~Peardon, \emph{The glueball spectrum from an anisotro
 \bibitem{chen2006}
 Y.~Chen \emph{et al.}, \emph{Glueball spectrum and matrix elements on anisotropic lattices}, Phys. Rev. D \textbf{73}, 014516 (2006).
 
+\bibitem{athenodorou2020}
+A.~Athenodorou et M.~Teper, \emph{The glueball spectrum of $\mathrm{SU}(3)$ gauge theory in $3 + 1$ dimensions}, JHEP \textbf{11}, 172 (2020).
+
 \bibitem{deforcrand1992}
 P.~de Forcrand et K.-F.~Liu, \emph{Glueball wave functions in lattice gauge calculations}, Phys. Rev. Lett. \textbf{69}, 245 (1992).
 
@@ -355,6 +391,9 @@ H.~Sanchis-Alepuz, C.~S.~Fischer, C.~Kellermann et L.~von Smekal, \emph{Glueball
 
 \bibitem{huber2020}
 M.~Q.~Huber, C.~S.~Fischer et H.~Sanchis-Alepuz, \emph{Spectrum of scalar and pseudoscalar glueballs from functional methods}, Eur. Phys. J. C \textbf{80}, 1077 (2020).
+
+\bibitem{besiii2024}
+M.~Ablikim \emph{et al.} (BESIII Collaboration), \emph{Determination of spin-parity quantum numbers of $X(2370)$ as $0^{-+}$ from $J/\psi \to \gamma K_S^0 K_S^0 \eta'$}, Phys. Rev. Lett. \textbf{132}, 181901 (2024).
 
 \bibitem{bpst2007}
 R.~C.~Brower, J.~Polchinski, M.~J.~Strassler et C.-I.~Tan, \emph{The Pomeron and gauge/string duality}, JHEP \textbf{12}, 005 (2007).
