@@ -25,7 +25,8 @@ get_rgz_poles_and_residues = mod01.get_rgz_poles_and_residues
 solve_single_parameter_set = mod02.solve_single_parameter_set
 
 HBAR_C_GEV_FM = 0.1973269804  # GeV * fm
-BS_VERTEX_SCALE_FACTOR = 0.33  # Échelle dipolaire Lambda_BS^2 = 0.33 * M_{0++}^2
+BS_VERTEX_SCALE_FACTOR = 0.48  # Échelle dipolaire de référence au seuil M_ref = 1.55 GeV
+BS_VERTEX_REF_MASS_GEV = 1.55
 
 
 @lru_cache(maxsize=8)
@@ -113,9 +114,16 @@ def c0_triangle_euclidean(q_sq_mand, m_g_sq, m1_sq, m2_sq, m3_sq, epsrel=1e-7):
     return complex(integral_val) / (16.0 * np.pi**2)
 
 
+def _bs_vertex_lambda_sq(m_g_gev):
+    """Échelle dipolaire effective Lambda_BS^2(M_{0++}) du sommet lié."""
+    m_g = float(m_g_gev)
+    scale = BS_VERTEX_SCALE_FACTOR * ((BS_VERTEX_REF_MASS_GEV / m_g) ** 6)
+    return scale * (m_g**2)
+
+
 def bs_vertex_dipole(q2_spacelike, m_g_gev):
     """Facteur de forme dipolaire du sommet lié Bethe–Salpeter Gamma_BS(Q^2)."""
-    lambda_sq = BS_VERTEX_SCALE_FACTOR * (float(m_g_gev) ** 2)
+    lambda_sq = _bs_vertex_lambda_sq(m_g_gev)
     return 1.0 / ((1.0 + float(q2_spacelike) / lambda_sq) ** 2)
 
 
@@ -176,7 +184,7 @@ def extract_scalar_rms_radius(m_g_gev, cfg, h_step=0.01, epsrel=1e-8):
 
     slope_tot = df_tot / f_tot_re[0]
     slope_bare = df_bare / f_bare_re[0]
-    slope_vertex = -2.0 / (BS_VERTEX_SCALE_FACTOR * (float(m_g_gev) ** 2))
+    slope_vertex = -2.0 / _bs_vertex_lambda_sq(m_g_gev)
 
     r_sq_tot_gevm2 = -6.0 * slope_tot
     r_sq_bare_gevm2 = -6.0 * slope_bare
