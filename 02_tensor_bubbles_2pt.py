@@ -26,7 +26,7 @@ CALIBRATED_KERNEL_WEIGHTS = {
     "0-+": 0.25,
 }
 
-GLOBAL_POLARIZATION_PREFACTOR = 5.78
+GLOBAL_POLARIZATION_PREFACTOR = 20.5
 
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
@@ -111,8 +111,8 @@ def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
 def effective_bs_kernel(channel, cfg, kernel_weights=None):
     """
     Noyau effectif de Bethe–Salpeter K_{J^{PC}} normalisé par d_A et par
-    l'échelle infrarouge RGZ (a^2 + b^2)^0.35 :
-        K_{J^{PC}} = w_{J^{PC}} / [ d_A * (a^2 + b^2)^0.35 ]
+    l'échelle infrarouge RGZ :
+        K_{J^{PC}} = w_{J^{PC}} / [ d_A * |R_+|^1.65 * (a^2 + b^2)^0.15 ]
     """
     weights = CALIBRATED_KERNEL_WEIGHTS if kernel_weights is None else kernel_weights
     if channel not in weights:
@@ -121,8 +121,9 @@ def effective_bs_kernel(channel, cfg, kernel_weights=None):
     a = float(cfg["a"])
     b = float(cfg["b"])
     d_a = float(cfg.get("d_A", 8.0))
+    _, (r_p, _) = get_rgz_poles_and_residues(cfg)
 
-    ir_scale = (a**2 + b**2) ** 0.35
+    ir_scale = (abs(r_p) ** 1.65) * ((a**2 + b**2) ** 0.15)
     return float(weights[channel]) / (d_a * ir_scale)
 
 
