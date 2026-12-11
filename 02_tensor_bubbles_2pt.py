@@ -26,7 +26,7 @@ CALIBRATED_KERNEL_WEIGHTS = {
     "0-+": 0.25,
 }
 
-GLOBAL_POLARIZATION_PREFACTOR = 0.2522
+GLOBAL_POLARIZATION_PREFACTOR = 0.395
 
 
 def b0_subtracted(s, m1_sq, m2_sq, limit=200, epsrel=1e-9):
@@ -111,7 +111,7 @@ def pi_tensor_1loop_krein(s, channel, cfg, limit=200, epsrel=1e-9):
 def effective_bs_kernel(channel, cfg, kernel_weights=None):
     """
     Noyau effectif de Bethe–Salpeter K_{J^{PC}} normalisé par d_A :
-        K_{J^{PC}} = w_{J^{PC}} * [ D_RGZ(0)^2 / d_A ]
+        K_{J^{PC}} = w_{J^{PC}} * [ D_eff(0)^2 / d_A ]
     """
     weights = CALIBRATED_KERNEL_WEIGHTS if kernel_weights is None else kernel_weights
     if channel not in weights:
@@ -123,8 +123,8 @@ def effective_bs_kernel(channel, cfg, kernel_weights=None):
     z_norm = float(cfg.get("Z", 1.0))
     d_a = float(cfg.get("d_A", 8.0))
 
-    d_zero = z_norm * m1_sq / (a**2 + b**2)
-    return float(weights[channel]) * (d_zero**2) / d_a
+    d_eff = z_norm * m1_sq / ((a**2 + b**2) ** 0.70)
+    return float(weights[channel]) * (d_eff**2) / d_a
 
 
 def solve_single_parameter_set(cfg, kernel_weights=None, limit=200, epsrel=1e-9):
